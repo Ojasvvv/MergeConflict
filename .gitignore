@@ -1,0 +1,17 @@
+node_modules
+.next
+.env*
+!.env.example
+
+# Local build and training scratch
+*.zip
+.venv/
+__pycache__/
+*.pyc
+.ruff_cache/
+*.safetensors
+*.npy
+*.npz
+*.log
+playwright-report/
+test-results/

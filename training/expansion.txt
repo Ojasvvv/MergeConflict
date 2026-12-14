@@ -1,0 +1,122 @@
+Memory Leak|🪣|Each refresh takes a little more with it.
+Serverless|☁️|Somewhere, a server has been sworn to secrecy.
+Crash Log|📜|The computer left a very detailed goodbye.
+Developer Tools|🔧|One panel for each stage of grief.
+Codebase|🏚️|A neighborhood with several abandoned buildings.
+Coding Challenge|🧩|Your time starts before the examples make sense.
+Server Error|🚨|An entire department just checked the logs.
+Changelog|📒|All the news that fit in a commit.
+IDE|🛠️|It found twelve problems before you started typing.
+Browser Extension|🧩|Needs permission to read everything, forever.
+Dataset|🗂️|Rows and rows of future edge cases.
+Markdown|✍️|Two stars and the sentence gets louder.
+Memory Dump|🧠|Everything the program knew when it panicked.
+Data Warehouse|🏭|Where old spreadsheets go to become expensive.
+Game Engine|🎮|The physics are fine until you touch a staircase.
+Web Server|🖥️|Always waiting for someone to ask.
+Offline Mode|📴|The sync button has gone on holiday.
+Debugging|🔎|You found the author. It was you.
+Error Log|🧾|The same warning has formed a choir.
+Stylesheet|🎨|One small edit moved the entire page.
+Mail Server|📬|Your message is somewhere in the building.
+Source Code|📄|Every shortcut is documented in the blame view.
+Out of Memory|🫠|There was room for one last error message.
+Blue Screen|🟦|Your desktop has chosen a simpler layout.
+Remote Desktop|🖥️|The mouse arrives a moment after the decision.
+SDK|🧰|Everything you need except the example that works.
+Release Notes|📝|Bug fixes and performance improvements. Probably.
+Search Engine|🔍|Did you mean the same question with Reddit at the end?
+Toolchain|🔗|It only takes one missing link.
+Syntax Error|❗|A tiny red squiggle with a big opinion.
+Wi-Fi Router|📡|It works best right after you unplug it.
+Unsubscribe|✂️|Please allow ten days for this button to work.
+Data Migration|🚚|The tables moved. The dates changed countries.
+Command Line|⌨️|One blinking cursor, no small talk.
+Push Notification|🔔|Your phone would like a word.
+Async|⏳|I'll get back to you.
+Spam Folder|🗑️|Somewhere in here is a very important email.
+Version Control|🌳|Every bad decision has a timestamp.
+Home Server|🏠|The closet has fans now.
+Hardware Acceleration|🚀|The cursor moved faster and the battery noticed.
+Voice Recognition|🎙️|Your shopping list now includes a small island.
+Meme|🐸|The image got smaller every time it was shared.
+Keyboard Layout|⌨️|The shortcut is in another country.
+Batch Processing|📦|All your errors will arrive together.
+Countdown Timer|⏲️|The last second is doing a lot of work.
+Internet of Things|💡|The lamp needs a firmware update.
+Decision Tree|🌳|Every leaf is another if statement.
+Spam Detection|🕵️|It caught the newsletter and released the invoice.
+Database Management|🗃️|Even the backups have a calendar.
+Data Science|📊|The first chart is about missing values.
+Data Mining|⛏️|The gold was in a column called miscellaneous.
+Deep Learning|🧠|More layers, fewer explanations.
+Speech Synthesis|🔊|It says your name with perfect confidence.
+AI Assistant|🤖|Happy to help with the wrong file.
+Text Generation|✍️|The paragraph kept going after the point was made.
+LLM|🧠|A few billion parameters and a fondness for lists.
+OpenAI|🌐|Someone just added another model to the dropdown.
+Cloud Computing|☁️|Somebody else's fan is spinning.
+Cloud Hosting|🌥️|The first month is always so peaceful.
+Mobile Hotspot|📶|Your laptop is borrowing your phone's lunch money.
+Mobile App|📱|One tiny icon, twenty background services.
+Virtual Desktop|🖼️|A fresh start until you reopen the tabs.
+Operating System|💿|Updates are ready whenever you are busiest.
+Login Screen|🔐|It remembers your face but wants a password anyway.
+Password Reset|🔑|You cannot reuse your previous twelve ideas.
+Wrong Password|🔒|That one worked on the other website.
+Passcode|🔢|Six numbers standing between you and your own phone.
+File Not Found|📂|It was right here before the cleanup.
+System Failure|💥|Every dashboard has agreed on a color.
+Fitness Tracker|🏃|Your wrist has a personal trainer.
+Sleep Cycle|🌙|One more episode will rearrange the whole thing.
+Sleep Deprivation|🥱|You just tried to scroll a printed page.
+Sleep Schedule|🛏️|A calendar maintained entirely in theory.
+Morning Coffee|☕|The first successful build of the day.
+Espresso|☕|A very small cup of urgency.
+Free Coffee|☕|The office attendance policy has changed.
+Ground Coffee|🫘|The grinder is the team's second alarm.
+Home Office|🏠|The commute now involves a pair of slippers.
+Business Plan|📈|Page seven assumes everyone on Earth subscribes.
+Side Hustle|🧳|The second job calls itself a hobby.
+Entrepreneur|💼|Has a company name and three different logos.
+Invoice|🧾|An elegant way of saying please pay me.
+Digital Wallet|👛|The coins make no sound on the way out.
+E-commerce|🛒|The cart remembered you for six months.
+Online Shopping|🛍️|The package is a surprise even to you.
+Profile Picture|🖼️|A tiny square from a particularly good day.
+Photo Editor|📸|The horizon is straight now. The wall isn't.
+Webcam|📹|It saw the ceiling before it saw you.
+Video Capture|📹|It recorded the whole thing except the sound.
+Live Video|🔴|No second takes and a three-second delay.
+Vlog|🎥|The coffee needed its own camera angle.
+Content Creator|🎬|Lunch is waiting for the lighting to improve.
+YouTuber|▶️|The thumbnail was ready before the script.
+Streaming|📺|The loading circle has excellent animation.
+Playlist|🎧|Three hours of focus and one very loud surprise.
+Browser Tab|📑|You opened it for a reason.
+Private Messaging|💬|Someone is typing for a very long time.
+Direct Message|✉️|A quick question just arrived at 11 PM.
+Email List|📮|A room full of people looking for the exit.
+Status Update|📢|Still working on it, professionally phrased.
+Google Calendar|🗓️|That free half hour has been reclaimed.
+Google Search|🔍|The top result is your own unanswered question.
+Google Assistant|🎙️|Five devices in the kitchen just woke up.
+Internet Explorer|🦕|It finally finished loading the homepage.
+Microsoft Edge|🌊|It would love to be your default.
+iOS|📱|A new permission dialog has entered the chat.
+Android Auto|🚗|The car is waiting for your phone.
+QWERTY|⌨️|Six letters doing most of the introductions.
+Data Engineer|🔧|A plumber with a particularly large CSV.
+Web Developer|💻|The page is perfect at exactly one window width.
+Coding Assistant|🤖|The suggestion was faster than the tests.
+Video Game|🕹️|The tutorial has a tutorial.
+Mobile Game|📱|Your next life arrives in twenty minutes.
+Online Game|🌐|You can blame the ping now.
+Game Console|🎮|An update stands between you and the couch.
+Internet Culture|🌐|The joke expired while you were explaining it.
+Online Dating|💞|A sorting algorithm with feelings.
+Weather Alert|⛈️|The phone knew before the window did.
+Storm Warning|🌩️|The patio furniture has been promoted to aircraft.
+Star Rating|⭐|Five tiny icons decide the future of the business.
+Expense Tracker|💸|It made a pie chart of the coffee problem.
+Smart Watch|⌚|You have been sitting for exactly one episode.

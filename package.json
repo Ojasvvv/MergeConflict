@@ -1,0 +1,47 @@
+{
+  "name": "merge-conflict",
+  "version": "1.0.0",
+  "description": "A developer crafting game with a local recipe engine, 42 challenges and a global discovery race.",
+  "private": true,
+  "scripts": {
+    "test": "node engine.test.mjs && node test.mjs && node quality.test.mjs && node pool.test.mjs && node cache.test.mjs && node first.test.mjs && node training/check_cards.mjs",
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "smoke": "node smoke.mjs",
+    "offline": "node --env-file-if-exists=.env.local offline.mjs",
+    "audit": "node audit.mjs",
+    "db:setup": "node --env-file-if-exists=.env.local setup-db.mjs",
+    "test:browser": "node flow.test.mjs && node cloud-browser.mjs && node responsive.test.mjs && node model.test.mjs && node smoke.mjs && node award-browser.mjs && node progress.test.mjs && node playtest.mjs",
+    "test:awards": "node award-browser.mjs",
+    "test:model": "node model.test.mjs",
+    "prebuild": "node build-index.mjs",
+    "preoffline": "node build-index.mjs",
+    "predev": "node build-index.mjs",
+    "cerebras:check": "node --env-file-if-exists=.env.local check-cerebras.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/caveat": "^5.3.1",
+    "@neondatabase/serverless": "^1.2.2",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "idb-keyval": "^6.3.0",
+    "lucide-react": "^1.91.0",
+    "next": "^16.5.1",
+    "playwright": "^1.66.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.2"
+  }
+}

@@ -1,0 +1,880 @@
+{
+  "result": {
+    "v2": {
+      "cases": 92,
+      "answered": 52,
+      "hits": 23
+    },
+    "v3": {
+      "cases": 92,
+      "answered": 74,
+      "hits": 30
+    }
+  },
+  "early": {
+    "cases": 46984,
+    "v2": 18406,
+    "v3": 26069,
+    "retained": 18406,
+    "same": 17043,
+    "expanded": 438,
+    "extraNames": 82
+  },
+  "details": [
+    {
+      "a": "Sleep",
+      "b": "Alarm",
+      "options": [
+        "Snooze",
+        "Morning"
+      ],
+      "v2": "Nap",
+      "v3": "Snooze"
+    },
+    {
+      "a": "Snooze",
+      "b": "Clock",
+      "options": [
+        "Nap",
+        "Alarm",
+        "Sleep"
+      ],
+      "v2": "Nap",
+      "v3": "Nap"
+    },
+    {
+      "a": "Weekend",
+      "b": "On Call",
+      "options": [
+        "Ruined Weekend",
+        "Pager"
+      ],
+      "v2": "Insomnia",
+      "v3": "Insomnia"
+    },
+    {
+      "a": "Calendar",
+      "b": "Reminder App",
+      "options": [
+        "Due Date",
+        "Notification"
+      ],
+      "v2": "Due Date",
+      "v3": "Calendly"
+    },
+    {
+      "a": "Reminder App",
+      "b": "Spam",
+      "options": [
+        "Reminder Avalanche",
+        "Notification War"
+      ],
+      "v3": "Unsubscribe"
+    },
+    {
+      "a": "Inbox",
+      "b": "Automation",
+      "options": [
+        "Auto Reply",
+        "Inbox Zero"
+      ],
+      "v3": "Auto Reply"
+    },
+    {
+      "a": "Email",
+      "b": "Storm",
+      "options": [
+        "Spam",
+        "Reply All Apocalypse"
+      ],
+      "v3": "Rain Alert"
+    },
+    {
+      "a": "Email",
+      "b": "Blame",
+      "options": [
+        "Reply All Apocalypse",
+        "Follow-up"
+      ],
+      "v2": "Meeting",
+      "v3": "Postmortem"
+    },
+    {
+      "a": "Mute",
+      "b": "Voice",
+      "options": [
+        "Silence",
+        "You're Muted"
+      ],
+      "v2": "You're Muted",
+      "v3": "You're Muted"
+    },
+    {
+      "a": "Zoom",
+      "b": "Voice",
+      "options": [
+        "Hot Mic",
+        "You're Muted"
+      ],
+      "v2": "You're Muted",
+      "v3": "You're Muted"
+    },
+    {
+      "a": "Meeting",
+      "b": "Snooze",
+      "options": [
+        "Nap",
+        "Zoom Fatigue"
+      ]
+    },
+    {
+      "a": "Startup",
+      "b": "Rent",
+      "options": [
+        "Runway",
+        "Bankruptcy"
+      ],
+      "v2": "Bankruptcy",
+      "v3": "Bankruptcy"
+    },
+    {
+      "a": "Company",
+      "b": "Bankruptcy",
+      "options": [
+        "Layoffs",
+        "Failed Startup"
+      ]
+    },
+    {
+      "a": "Budget App",
+      "b": "Coffee",
+      "options": [
+        "Avocado Bankruptcy",
+        "Spending Limit"
+      ],
+      "v2": "Spending Limit",
+      "v3": "Spending Limit"
+    },
+    {
+      "a": "Company",
+      "b": "Profit",
+      "options": [
+        "Salary",
+        "Promotion"
+      ],
+      "v2": "Salary",
+      "v3": "Salary"
+    },
+    {
+      "a": "Salary",
+      "b": "Resignation",
+      "options": [
+        "Counteroffer",
+        "Negotiation"
+      ],
+      "v3": "Layoffs"
+    },
+    {
+      "a": "Promotion",
+      "b": "Money",
+      "options": [
+        "Salary"
+      ],
+      "v3": "Salary"
+    },
+    {
+      "a": "Graduate",
+      "b": "LeetCode",
+      "options": [
+        "Interview",
+        "Coding Round",
+        "Job Hunt"
+      ]
+    },
+    {
+      "a": "Interview",
+      "b": "Whiteboard",
+      "options": [
+        "Coding Round",
+        "Algorithm"
+      ],
+      "v3": "Negotiation"
+    },
+    {
+      "a": "Interview",
+      "b": "Offer",
+      "options": [
+        "Negotiation",
+        "Salary"
+      ],
+      "v2": "Negotiation",
+      "v3": "Negotiation"
+    },
+    {
+      "a": "Prompt",
+      "b": "Photo",
+      "options": [
+        "Text to Image",
+        "Image Generator"
+      ],
+      "v3": "Text to Image"
+    },
+    {
+      "a": "AI",
+      "b": "Art",
+      "options": [
+        "Image Generator",
+        "Text to Image",
+        "AI Slop"
+      ],
+      "v2": "Gradient",
+      "v3": "Vibe Coding"
+    },
+    {
+      "a": "Art",
+      "b": "Prompt",
+      "options": [
+        "Image Generator",
+        "Text to Image"
+      ],
+      "v2": "Vibe Coding",
+      "v3": "Vibe Coding"
+    },
+    {
+      "a": "Voice",
+      "b": "Robot",
+      "options": [
+        "Robot Accent",
+        "Synthetic Speech"
+      ],
+      "v3": "Synthetic Speech"
+    },
+    {
+      "a": "Voice",
+      "b": "Mirror",
+      "options": [
+        "Voice Clone",
+        "Echo Chamber"
+      ]
+    },
+    {
+      "a": "Music",
+      "b": "Prompt",
+      "options": [
+        "Suno",
+        "Generated Song"
+      ],
+      "v2": "Vibe Coding",
+      "v3": "Vibe Coding"
+    },
+    {
+      "a": "Video",
+      "b": "Prompt",
+      "options": [
+        "Video Generator"
+      ],
+      "v3": "GPU"
+    },
+    {
+      "a": "Book",
+      "b": "AI",
+      "options": [
+        "ChatGPT",
+        "Hallucination",
+        "Imaginary Citation"
+      ]
+    },
+    {
+      "a": "ChatGPT",
+      "b": "Sources",
+      "options": [
+        "Imaginary Citation",
+        "Hallucination",
+        "Perplexity"
+      ]
+    },
+    {
+      "a": "ChatGPT",
+      "b": "Lie",
+      "options": [
+        "Hallucination",
+        "Sycophancy"
+      ],
+      "v2": "Hallucination",
+      "v3": "Hallucination"
+    },
+    {
+      "a": "Chatbot",
+      "b": "Lie",
+      "options": [
+        "Hallucination"
+      ],
+      "v2": "Hallucination",
+      "v3": "Hallucination"
+    },
+    {
+      "a": "ChatGPT",
+      "b": "GPU",
+      "options": [
+        "Token Bill",
+        "GPU Juice"
+      ],
+      "v2": "GPU Juice",
+      "v3": "GPU Juice"
+    },
+    {
+      "a": "Machine Learning",
+      "b": "GPU",
+      "options": [
+        "Training",
+        "Neural Net",
+        "Nvidia"
+      ],
+      "v2": "GPU Juice",
+      "v3": "GPU Juice"
+    },
+    {
+      "a": "Machine Learning",
+      "b": "Math",
+      "options": [
+        "Statistics",
+        "Neural Net"
+      ],
+      "v3": "NumPy"
+    },
+    {
+      "a": "Python",
+      "b": "Backend",
+      "options": [
+        "Django"
+      ],
+      "v2": "Code",
+      "v3": "Code"
+    },
+    {
+      "a": "Browser",
+      "b": "Ghost",
+      "options": [
+        "Incognito Tab"
+      ]
+    },
+    {
+      "a": "Chrome",
+      "b": "Slow",
+      "options": [
+        "RAM Feast",
+        "Loading"
+      ]
+    },
+    {
+      "a": "Tab Addiction",
+      "b": "Chrome",
+      "options": [
+        "RAM Feast",
+        "Tab Extinction"
+      ],
+      "v2": "Incognito Tab",
+      "v3": "Incognito Tab"
+    },
+    {
+      "a": "Internet",
+      "b": "Slow",
+      "options": [
+        "Loading",
+        "Timeout"
+      ],
+      "v3": "Offline"
+    },
+    {
+      "a": "HTTP",
+      "b": "Slow",
+      "options": [
+        "Timeout",
+        "Idle Timeout"
+      ]
+    },
+    {
+      "a": "API",
+      "b": "Spam",
+      "options": [
+        "Rate Limit",
+        "Quota Wall"
+      ]
+    },
+    {
+      "a": "Request",
+      "b": "Spam",
+      "options": [
+        "Rate Limit",
+        "Error Flood"
+      ],
+      "v3": "Inbox"
+    },
+    {
+      "a": "Retry",
+      "b": "Spam",
+      "options": [
+        "Rate Limit",
+        "Error Flood"
+      ],
+      "v3": "Undo Send"
+    },
+    {
+      "a": "Retry",
+      "b": "Infinite Loop",
+      "options": [
+        "Timeout",
+        "Rate Limit",
+        "Error Flood"
+      ],
+      "v2": "Lasagna Code",
+      "v3": "Lasagna Code"
+    },
+    {
+      "a": "Internet",
+      "b": "Blackout",
+      "options": [
+        "Offline",
+        "Outage"
+      ],
+      "v2": "Stack Overflow",
+      "v3": "Stack Overflow"
+    },
+    {
+      "a": "Database",
+      "b": "Black Hole",
+      "options": [
+        "Data Loss"
+      ],
+      "v2": "Data Loss",
+      "v3": "Data Loss"
+    },
+    {
+      "a": "Backup",
+      "b": "Reboot",
+      "options": [
+        "Reset",
+        "Revert"
+      ],
+      "v3": "System Failure"
+    },
+    {
+      "a": "Website",
+      "b": "Missing",
+      "options": [
+        "404"
+      ],
+      "v3": "Abandonware"
+    },
+    {
+      "a": "Docs",
+      "b": "Missing",
+      "options": [
+        "404",
+        "Stack Overflow"
+      ],
+      "v2": "Skipped",
+      "v3": "Skipped"
+    },
+    {
+      "a": "HTTP",
+      "b": "Missing",
+      "options": [
+        "404",
+        "Missing Header"
+      ],
+      "v2": "404",
+      "v3": "404"
+    },
+    {
+      "a": "Code",
+      "b": "Blame",
+      "options": [
+        "Git Blame"
+      ]
+    },
+    {
+      "a": "Commit",
+      "b": "Blame",
+      "options": [
+        "Git Blame",
+        "Commit History"
+      ],
+      "v2": "Git Blame",
+      "v3": "Git Blame"
+    },
+    {
+      "a": "Code Review",
+      "b": "Ego Clash",
+      "options": [
+        "Nitpick",
+        "Debate"
+      ],
+      "v2": "Blame",
+      "v3": "Blame"
+    },
+    {
+      "a": "Merge",
+      "b": "Ego Clash",
+      "options": [
+        "Merge Conflict"
+      ],
+      "v2": "Merger",
+      "v3": "Merger"
+    },
+    {
+      "a": "Merge",
+      "b": "Branch",
+      "options": [
+        "Merge Conflict",
+        "Git"
+      ],
+      "v3": "GitHub"
+    },
+    {
+      "a": "Test",
+      "b": "RNG",
+      "options": [
+        "Flaky Test"
+      ],
+      "v2": "Flaky Test",
+      "v3": "Flaky Test"
+    },
+    {
+      "a": "Test",
+      "b": "Ghost",
+      "options": [
+        "Flaky Test",
+        "Heisenbug"
+      ]
+    },
+    {
+      "a": "Bug",
+      "b": "Ghost",
+      "options": [
+        "Heisenbug"
+      ]
+    },
+    {
+      "a": "Production",
+      "b": "Fix",
+      "options": [
+        "Hotfix"
+      ],
+      "v2": "Hotfix",
+      "v3": "Hotfix"
+    },
+    {
+      "a": "Production",
+      "b": "Panic",
+      "options": [
+        "Incident",
+        "Outage",
+        "Hotfix"
+      ],
+      "v2": "On Call",
+      "v3": "On Call"
+    },
+    {
+      "a": "Deploy",
+      "b": "Weekend",
+      "options": [
+        "Ruined Weekend",
+        "On Call"
+      ],
+      "v2": "On Call",
+      "v3": "On Call"
+    },
+    {
+      "a": "Deploy",
+      "b": "Crash",
+      "options": [
+        "Incident",
+        "Outage",
+        "Revert"
+      ],
+      "v2": "Outage",
+      "v3": "Outage"
+    },
+    {
+      "a": "Incident",
+      "b": "Blame",
+      "options": [
+        "Postmortem"
+      ],
+      "v3": "Postmortem"
+    },
+    {
+      "a": "Incident",
+      "b": "Alarm",
+      "options": [
+        "Pager",
+        "On Call"
+      ],
+      "v2": "Panic",
+      "v3": "Panic"
+    },
+    {
+      "a": "Pager",
+      "b": "Overtime",
+      "options": [
+        "Pager Fatigue",
+        "Burnout"
+      ],
+      "v2": "Ruined Weekend",
+      "v3": "On Call"
+    },
+    {
+      "a": "Notification",
+      "b": "Pager",
+      "options": [
+        "Pager Fatigue",
+        "Alert Fatigue"
+      ],
+      "v3": "Alarm"
+    },
+    {
+      "a": "Notification",
+      "b": "Storm",
+      "options": [
+        "Notification War",
+        "Alert Blizzard",
+        "Alert Fatigue"
+      ],
+      "v2": "Rain Alert",
+      "v3": "Rain Alert"
+    },
+    {
+      "a": "Password",
+      "b": "Missing",
+      "options": [
+        "Forgot Password",
+        "Reset"
+      ],
+      "v3": "Forgot Password"
+    },
+    {
+      "a": "Password",
+      "b": "Copy Paste",
+      "options": [
+        "Password123",
+        "Password History"
+      ]
+    },
+    {
+      "a": "Terminal",
+      "b": "Server",
+      "options": [
+        "SSH",
+        "Remote Shell"
+      ],
+      "v3": "Remote Shell"
+    },
+    {
+      "a": "Terminal",
+      "b": "Linux",
+      "options": [
+        "Bash"
+      ],
+      "v3": "Bash"
+    },
+    {
+      "a": "Design",
+      "b": "Website",
+      "options": [
+        "UI",
+        "Frontend"
+      ],
+      "v2": "Deploy",
+      "v3": "Deploy"
+    },
+    {
+      "a": "JavaScript",
+      "b": "Backend",
+      "options": [
+        "Node.js"
+      ],
+      "v2": "Code",
+      "v3": "Code"
+    },
+    {
+      "a": "JavaScript",
+      "b": "Missing",
+      "options": [
+        "Undefined",
+        "NaN"
+      ],
+      "v3": "Undefined"
+    },
+    {
+      "a": "npm",
+      "b": "Disk Full",
+      "options": [
+        "node modules"
+      ],
+      "v2": "Lockfile",
+      "v3": "Lockfile"
+    },
+    {
+      "a": "Legacy",
+      "b": "Fix",
+      "options": [
+        "Refactor",
+        "Rewrite",
+        "Tech Debt"
+      ],
+      "v2": "Regression",
+      "v3": "Regression"
+    },
+    {
+      "a": "Code",
+      "b": "Trash",
+      "options": [
+        "Refactor",
+        "Rewrite",
+        "Tech Debt"
+      ],
+      "v2": "Refactor",
+      "v3": "Refactor"
+    },
+    {
+      "a": "CPU",
+      "b": "Heat",
+      "options": [
+        "Fan",
+        "Warm Laptop"
+      ],
+      "v2": "Crash",
+      "v3": "Crash"
+    },
+    {
+      "a": "Laptop",
+      "b": "Power Cut",
+      "options": [
+        "Low Battery",
+        "Battery"
+      ],
+      "v2": "Battery",
+      "v3": "Battery"
+    },
+    {
+      "a": "Phone",
+      "b": "Power Cut",
+      "options": [
+        "Low Battery",
+        "Battery"
+      ],
+      "v2": "Incident",
+      "v3": "Incident"
+    },
+    {
+      "a": "Phone",
+      "b": "Offline",
+      "options": [
+        "Mobile Data",
+        "WiFi"
+      ],
+      "v2": "Alarm",
+      "v3": "Alarm"
+    },
+    {
+      "a": "Podcast",
+      "b": "Video",
+      "options": [
+        "YouTube"
+      ],
+      "v2": "YouTube",
+      "v3": "Cold Open"
+    },
+    {
+      "a": "Game",
+      "b": "Crashout",
+      "options": [
+        "Rage Quit"
+      ]
+    },
+    {
+      "a": "Player",
+      "b": "Ragebait",
+      "options": [
+        "Rage Quit",
+        "Crashout"
+      ]
+    },
+    {
+      "a": "Coffee",
+      "b": "Tea",
+      "options": [
+        "Matcha",
+        "Caffeine"
+      ],
+      "v2": "Matcha",
+      "v3": "Energy Drink"
+    },
+    {
+      "a": "Energy Drink",
+      "b": "Heart",
+      "options": [
+        "Tachycardia"
+      ],
+      "v2": "Decaf",
+      "v3": "Water"
+    },
+    {
+      "a": "Caffeine",
+      "b": "Heart",
+      "options": [
+        "Tachycardia"
+      ]
+    },
+    {
+      "a": "Water",
+      "b": "Plant Tracker",
+      "options": [
+        "Watering Streak"
+      ],
+      "v2": "Watering Streak",
+      "v3": "Watering Streak"
+    },
+    {
+      "a": "Weather",
+      "b": "Rain",
+      "options": [
+        "Rain Alert",
+        "Forecast"
+      ],
+      "v2": "Storm",
+      "v3": "Storm"
+    },
+    {
+      "a": "Travel",
+      "b": "Maps",
+      "options": [
+        "Tripadvisor",
+        "Voice Directions",
+        "Wrong Turn"
+      ],
+      "v2": "Street View",
+      "v3": "Street View"
+    },
+    {
+      "a": "Travel",
+      "b": "App",
+      "options": [
+        "Maps",
+        "Hotel Booking",
+        "Flight Tracker"
+      ]
+    },
+    {
+      "a": "Car",
+      "b": "Maps",
+      "options": [
+        "Voice Directions",
+        "Wrong Turn"
+      ],
+      "v2": "CarPlay",
+      "v3": "CarPlay"
+    }
+  ]
+}
