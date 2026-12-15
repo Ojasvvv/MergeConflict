@@ -542,13 +542,13 @@ export default function Home() {
     held && hoverTile ? history.get(key(held.name, hoverTile.name)) : null;
   const awards = data.awards || {};
   const awardCount = Object.keys(awards).length;
-  const [notices, queueAwards] = state([]);
+  // Show the latest win immediately. All earlier wins stay in World firsts.
+  const [notice, setNotice] = state(null);
   const [sharing, shareName] = state("");
-  const notice = notices[0];
   useEffect(() => {
     if (!notice || modal) return;
     const handle = setTimeout(
-      () => queueAwards((q) => (q[0] === notice ? q.slice(1) : q)),
+      () => setNotice((current) => (current === notice ? null : current)),
       5000,
     );
     return () => clearTimeout(handle);
@@ -605,7 +605,7 @@ export default function Home() {
     return () => controller.abort();
   }, []);
   function dismiss() {
-    queueAwards((list) => list.slice(1));
+    setNotice(null);
   }
   function shareFirst(name) {
     shareName(name);
@@ -661,7 +661,7 @@ export default function Home() {
           awards: { ...d.awards, [name]: result.earnedAt },
         });
         say(null);
-        queueAwards((q) => [...q, name]);
+        setNotice(name);
         if (d.sound) beep(true, 0, true);
       } else update({ ...d, checked });
     } catch {
@@ -689,15 +689,16 @@ export default function Home() {
     save(next);
   }
   function message(title, sub = "", win = false, conflict = false) {
+    dismiss();
     clearTimeout(timer.current);
     say({ title, sub, win, conflict });
   }
   // Count display time only while the player can actually see the result.
   useEffect(() => {
-    if (!toast || choice || modal || notice) return;
+    if (!toast || modal || notice || outage) return;
     timer.current = setTimeout(() => say(null), toast.win ? 4200 : 3200);
     return () => clearTimeout(timer.current);
-  }, [toast, choice, modal, notice]);
+  }, [toast, modal, notice, outage]);
   useEffect(() => {
     get("mc1")
       .then((d) => {
@@ -992,6 +993,8 @@ export default function Home() {
     return best;
   }
   function tap(t) {
+    dismiss();
+    say(null);
     if (choice && !t.id && choice.name === t.name) {
       // Repeating an inventory pick places another copy. Leave both available
       // for a deliberate board merge, including on touch screens.
@@ -1033,6 +1036,7 @@ export default function Home() {
     completeCraft.current = finishCraft;
   });
   async function craft(a, b) {
+    dismiss();
     setOutage(null);
     select(null);
     say(null);
@@ -1094,6 +1098,8 @@ export default function Home() {
       misses.current.set(k, Date.now() + 30000);
     }
     if (reply.error && !["ingredient", "pending"].includes(reply.code)) {
+      dismiss();
+      say(null);
       setOutage({ pair: a.name + " + " + b.name });
       return;
     }
@@ -1432,7 +1438,7 @@ export default function Home() {
         cancelCrafts();
         misses.current.clear();
         pending.current = new Set();
-        queueAwards([]);
+        dismiss();
         freeView.current = undefined;
         tip(null);
         starred(false);
@@ -1809,7 +1815,7 @@ export default function Home() {
               aria-live="polite"
               className={
                 "toast " +
-                (choice
+                (choice && !toast
                   ? "selection"
                   : toast?.win
                     ? "win"
@@ -1818,7 +1824,7 @@ export default function Home() {
                       : "")
               }
             >
-              {choice ? (
+              {choice && !toast ? (
                 <>
                   <strong>Combine {choice.name} with…</strong>
                   <small>

@@ -401,7 +401,8 @@ h2 span {
   padding: 12px 20px;
   width: max-content;
   max-width: 90%;
-  animation: pop 0.22s;
+  animation: notify 120ms ease-out;
+  pointer-events: none;
 }
 .win {
   background: #e7dcff;
@@ -495,6 +496,11 @@ p,
   }
   75% {
     scale: 1.04;
+  }
+}
+@keyframes notify {
+  from {
+    translate: 0 -3px;
   }
 }
 @keyframes pop {
@@ -1276,7 +1282,8 @@ a:focus-visible {
     0 4px #241e35,
     0 14px 36px #35174826;
   border-radius: 16px;
-  animation: pop 0.32s;
+  animation: notify 120ms ease-out;
+  overflow-wrap: anywhere;
 }
 .firstNotice strong {
   font:

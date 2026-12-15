@@ -100,7 +100,7 @@ Provider errors remain retryable. The [transport](app/api/craft/cerebras.mjs) ro
 
 *An example game with a simulated Cerebras answer and a local database. [Square post (2160 × 2160)](docs/images/feed.png) · [Story (2160 × 3840)](docs/images/portrait.png)*
 
-The winner sees a five-second notice and can reopen the award in **Discoveries → World firsts**. Everyone else keeps the discovery and can use it in their next merge. “Already claimed” appears only in the trophy list.
+The winner sees a notice as soon as the server confirms the claim and can reopen the award in **Discoveries → World firsts**. Everyone else keeps the discovery and can use it in their next merge. “Already claimed” appears only in the trophy list.
 
 **Story card** saves a portrait PNG. **Share** sends the square PNG and caption to the device share sheet. Choose X, Gmail, Instagram or another app there. On browsers without file sharing, attach the downloaded PNG to the draft manually.
 

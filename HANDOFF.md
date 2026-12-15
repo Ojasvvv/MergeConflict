@@ -214,7 +214,7 @@ In `app/engine.mjs` the numeric lookup key is `min(i,j) × catalogSize + max(i,j
 - The board memoizes cards, draws pixel art with one path per color and batches redundant viewport saves. Repeated inventory taps place separate copies. Dragging moves a card independently.
 - IndexedDB through `idb-keyval` stores the save under `mc1` and anonymous award retry tokens under `mc-first:<name>`. A session marker `mc-exit` protects free play when a player exits a challenge and reloads immediately.
 - World firsts are independent of provider availability. The web app sends an eligible title, anonymous token and recipe ancestry to `POST /api/first`. The server replays the path and records a single winner per eligible item in `mc_world_firsts`. A retry with the same token can recover a win. `GET /api/first?claimed` lists all claimed titles. The trophy panel requests only the built-in standings via `GET /api/first?claimed=milestones` and adds online titles from the player’s checked results and wins. Each database has its own race. The offline file cannot submit claims.
-- A world-first notice takes priority and dismisses after five visible seconds. Reopen a win from Discoveries → World firsts. Sharing supports text, drafts, square posts and portrait PNGs. Device support determines whether the image opens a share sheet or downloads. A reachable public HTTPS `SITE_URL` adds the link. The offline build reads the public address during bundling. The web app uses the configured URL and falls back to a valid public HTTPS origin. Setting a URL does not deploy the app.
+- A world-first notice appears on confirmation and lasts up to five seconds of uninterrupted play. Reopen a win from Discoveries → World firsts. Sharing supports text, drafts, square posts and portrait PNGs. Device support determines whether the image opens a share sheet or downloads. A reachable public HTTPS `SITE_URL` adds the link. The offline build reads the public address during bundling. The web app uses the configured URL and falls back to a valid public HTTPS origin. Setting a URL does not deploy the app.
 
 ## State and persistence
 
@@ -297,7 +297,7 @@ Immediate failures offer a deterministic next move if one exists. A provider err
 
 ### Notification priority and layout
 
-Ordinary messages use a 3.2-second timer and win messages use 4.2 seconds. Rendering a modal, active selection or award suppresses the ordinary timer. When the effect becomes eligible again it starts a fresh timeout. A world first has its own queue and five-second timer. A modal defers that timer. The CSS gives awards priority over ordinary feedback. A share panel can be opened after the transient message disappears.
+Ordinary messages use a 3.2-second timer and win messages use 4.2 seconds. A modal, outage or award suspends the ordinary timer. Each new confirmed win replaces the current banner immediately. A modal defers the five-second timeout. Selecting another ingredient or receiving a new result clears the previous banner. All wins remain available in World firsts. A share panel can be opened after the transient message disappears.
 
 Look near the end of `app/style.css` as well as the original component rules. Later media queries refine the earlier ones. The primary phone breakpoint is 880 px. There are narrower overrides at 359 px and short-screen adjustments at 680 px height. A 560–880 px wide screen with height at most 520 px has a side-by-side landscape layout. Inventory and settings include safe-area adjustments.
 
@@ -561,7 +561,7 @@ The following table preserves a previous direct Cerebras trial before the new sh
 |---|---|---|
 | Offline startup | 114.3 ms median over seven loads | First board tile in laptop Chromium at 390 × 844 |
 | Electricity + Human | 1.75 ms median and 8.2 ms p95 over 84 merges | Scripted second click to board mutation |
-| Standalone HTML | 1,705,448 bytes | Includes the favicon, styles, fonts and game index |
+| Standalone HTML | 1,705,561 bytes | Includes the favicon, styles, fonts and game index |
 | Logic + Runtime Error in a fresh connected browser | Segfault in 1,976 ms, reverse POST 5.4 ms | One real web request, verified in inventory and database snapshot |
 | Blame + Human | Human Error in 1,809 ms, reverse POST 8 ms | One real request from a local Node client |
 | Chatbot + Lie | Hallucination in 861 ms, reverse POST 5 ms | One real request from a local Node client |
