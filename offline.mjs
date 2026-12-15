@@ -1,6 +1,6 @@
 import { publicSite } from "./app/public-site.mjs";
 import { build } from "esbuild";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 const options = {
   bundle: true,
   minify: true,
@@ -31,7 +31,11 @@ createRoot(document.querySelector('#app')).render(<App/>)`,
   },
 });
 const get = (ext) => outputFiles.find((x) => x.path.endsWith(ext)).text;
+const favicon = readFileSync(
+  new URL("./app/favicon.ico", import.meta.url),
+  "base64",
+);
 writeFileSync(
   "Merge Conflict.html",
-  `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Merge Conflict</title><style>${get(".css")}</style><div id="app"></div><script>${get(".js").replaceAll("</script", "<\\/script")}</script></html>`,
+  `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Merge Conflict</title><link rel="icon" href="data:image/x-icon;base64,${favicon}"><style>${get(".css")}</style><div id="app"></div><script>${get(".js").replaceAll("</script", "<\\/script")}</script></html>`,
 );
