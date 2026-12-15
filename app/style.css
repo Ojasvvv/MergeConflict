@@ -2301,6 +2301,12 @@ article:focus {
   background: var(--hover);
   color: var(--contrast);
 }
+@media (max-width: 359px) {
+  .dialogTitle:has(.albumBack) {
+    font-size: 20px;
+    gap: 5px;
+  }
+}
 .dialogTitle button:hover,
 .pathTitle .fav:hover,
 .outage button:hover {

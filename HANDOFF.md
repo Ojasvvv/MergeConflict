@@ -209,6 +209,8 @@ In `app/engine.mjs` the numeric lookup key is `min(i,j) × catalogSize + max(i,j
 
 ## UI, progress and sharing
 
+- Collections and World firsts have a back arrow that restores the previous panel, search, scroll position and focus. Close and Escape return to the board.
+
 - On phones, the gear opens Settings, the trophy opens Challenges and the book opens Discoveries. The overflow menu holds zoom and clear. Keep undo, hints, arrange and fit easy to reach. There is no recent discoveries panel on the main screen.
 - Labels use the available width before wrapping. The board and inventory both kept “Reminder App Invoice” on one line without overflow at a 375 px viewport. Item descriptions have been removed from gameplay, new saves and recipe responses.
 - The board memoizes cards, draws pixel art with one path per color and batches redundant viewport saves. Repeated inventory taps place separate copies. Dragging moves a card independently.
@@ -561,7 +563,7 @@ The following table preserves a previous direct Cerebras trial before the new sh
 |---|---|---|
 | Offline startup | 114.3 ms median over seven loads | First board tile in laptop Chromium at 390 × 844 |
 | Electricity + Human | 1.75 ms median and 8.2 ms p95 over 84 merges | Scripted second click to board mutation |
-| Standalone HTML | 1,705,561 bytes | Includes the favicon, styles, fonts and game index |
+| Standalone HTML | 1,706,154 bytes | Includes the favicon, styles, fonts and game index |
 | Logic + Runtime Error in a fresh connected browser | Segfault in 1,976 ms, reverse POST 5.4 ms | One real web request, verified in inventory and database snapshot |
 | Blame + Human | Human Error in 1,809 ms, reverse POST 8 ms | One real request from a local Node client |
 | Chatbot + Lie | Hallucination in 861 ms, reverse POST 5 ms | One real request from a local Node client |

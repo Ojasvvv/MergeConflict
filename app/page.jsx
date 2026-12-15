@@ -569,12 +569,27 @@ export default function Home() {
     return () => clearTimeout(id);
   }, [outage, modal, notice]);
   const dialog = useRef();
+  const [albumOrigin, setAlbumOrigin] = state(null);
+  const restoreAlbum = useRef(null);
+  function enterAlbum(panel) {
+    setAlbumOrigin({ parent: modal, panel, scroll: dialog.current.scrollTop });
+    open(panel);
+  }
+  function leaveAlbum() {
+    restoreAlbum.current = albumOrigin;
+    open(albumOrigin.parent);
+    setAlbumOrigin(null);
+  }
   useLayoutEffect(() => {
     if (!modal) return;
     const el = dialog.current;
     const previous = document.activeElement;
-    el.scrollTop = 0;
-    el.focus({ preventScroll: true });
+    const origin = restoreAlbum.current;
+    restoreAlbum.current = null;
+    el.scrollTop = origin?.scroll ?? 0;
+    const trigger =
+      origin && el.querySelector(`[data-album="${origin.panel}"]`);
+    (trigger || el).focus({ preventScroll: true });
     return () => {
       if (previous?.isConnected) previous.focus({ preventScroll: true });
     };
@@ -757,6 +772,7 @@ export default function Home() {
         toggleTools(false);
         tip(null);
         say(null);
+        setAlbumOrigin(null);
         open("");
         select(null);
         inspect("");
@@ -1328,6 +1344,7 @@ export default function Home() {
     edit([...g.tiles.filter((t) => t.id !== s.t.id), p]);
   }
   function show(m) {
+    setAlbumOrigin(null);
     toggleTools(false);
     findItem("");
     more(80);
@@ -2018,6 +2035,16 @@ export default function Home() {
             onClick={(e) => e.stopPropagation()}
           >
             <h2 className="dialogTitle">
+              {albumOrigin && (
+                <button
+                  className="albumBack"
+                  aria-label={"Back to " + albumOrigin.parent}
+                  title={"Back to " + albumOrigin.parent}
+                  onClick={leaveAlbum}
+                >
+                  <ArrowLeft size={20} />
+                </button>
+              )}
               {modal === "Settings" && <Pixel name="alien" size={30} />}
               {!(modal === "Discoveries" && detail) && modal}
               <button title="Close" aria-label="Close" onClick={() => show("")}>
@@ -2044,7 +2071,8 @@ export default function Home() {
                 </p>
                 <button
                   className="albumLink"
-                  onClick={() => show("Collections")}
+                  data-album="Collections"
+                  onClick={() => enterAlbum("Collections")}
                 >
                   <Award />
                   Collections{" "}
@@ -2156,7 +2184,8 @@ export default function Home() {
                   </p>
                   <button
                     className="albumLink"
-                    onClick={() => show("Collections")}
+                    data-album="Collections"
+                    onClick={() => enterAlbum("Collections")}
                   >
                     <Award />
                     Collections{" "}
@@ -2167,7 +2196,8 @@ export default function Home() {
                   </button>
                   <button
                     className="albumLink"
-                    onClick={() => show("World firsts")}
+                    data-album="World firsts"
+                    onClick={() => enterAlbum("World firsts")}
                   >
                     <Trophy />
                     World firsts
