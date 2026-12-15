@@ -542,6 +542,7 @@ export default function Home() {
   const previous =
     held && hoverTile ? history.get(key(held.name, hoverTile.name)) : null;
   const awards = data.awards || {};
+  const awardCount = Object.keys(awards).length;
   const [notices, queueAwards] = state([]);
   const [sharing, shareName] = state("");
   const notice = notices[0];
@@ -611,9 +612,9 @@ export default function Home() {
     shareName(name);
     show("Share achievement");
   }
-  async function checkAward(name, pair, knownHistory) {
+  async function checkAward(name, pair, knownHistory, sharedResult) {
     if (
-      !milestones.includes(name) ||
+      (!sharedResult && !milestones.includes(name)) ||
       location.protocol === "file:" ||
       online === false ||
       pending.current.has(name) ||
@@ -640,9 +641,15 @@ export default function Home() {
       if (!r.ok) return;
       const result = await r.json();
       const d = latest.current;
-      if (d.checked?.includes(name)) return;
+      if (d.checked?.includes(name) || typeof result?.winner !== "boolean")
+        return;
+      if (
+        result.winner &&
+        (result.name !== name || !Number.isFinite(Date.parse(result.earnedAt)))
+      )
+        return;
       const checked = [...(d.checked || []), name];
-      if (result.winner && result.name === name) {
+      if (result.winner) {
         update({
           ...d,
           checked,
@@ -1107,7 +1114,9 @@ export default function Home() {
       return;
     }
 
-    void checkAward(c, k, current.history);
+    // Fresh replies, snapshot hits and saved pairs all need the same verified
+    // claim. Repeating a saved pair can recover a lost winner response.
+    void checkAward(c, k, current.history, !run && extra[k]?.name === c);
     const isNew =
         current.items === data.game.items
           ? !unlocked.has(c)
@@ -1299,14 +1308,11 @@ export default function Home() {
     show("Discoveries");
     inspect(n);
   }
+  function emojiFor(n) {
+    return art[n] || extraCards.get(n)?.emoji || extraArt.get(n);
+  }
   function icon(n, size = 26) {
-    return (
-      <Pixel
-        name={n}
-        size={size}
-        emoji={art[n] || extraCards.get(n)?.emoji || extraArt.get(n)}
-      />
-    );
+    return <Pixel name={n} size={size} emoji={emojiFor(n)} />;
   }
   const actions = useRef();
   useLayoutEffect(() => {
@@ -1347,7 +1353,7 @@ export default function Home() {
         styleClass={styleClass}
         variant={variant}
         starred={mini && pinned.includes(n)}
-        emoji={art[n] || extraCards.get(n)?.emoji || extraArt.get(n)}
+        emoji={emojiFor(n)}
       />
     );
   }
@@ -1982,6 +1988,7 @@ export default function Home() {
                 site={site || null}
                 key={sharing}
                 name={sharing}
+                emoji={emojiFor(sharing)}
                 earnedAt={awards[sharing]}
               />
             )}
@@ -2102,7 +2109,7 @@ export default function Home() {
                   pinned={pinned.includes(detail)}
                   toggle={() => pin(detail)}
                   icon={icon}
-                  won={awards[detail]}
+                  won={Object.hasOwn(awards, detail)}
                   share={() => shareFirst(detail)}
                   site={site}
                 />
@@ -2110,7 +2117,7 @@ export default function Home() {
                 <>
                   <p>
                     {g.items.length} elements · {g.history.length} recipes ·{" "}
-                    {Object.keys(awards).length} world firsts
+                    {awardCount} world {awardCount === 1 ? "first" : "firsts"}
                   </p>
                   <button
                     className="albumLink"
@@ -2129,9 +2136,7 @@ export default function Home() {
                   >
                     <Trophy />
                     World firsts
-                    <b>
-                      {Object.keys(awards).length}/{milestones.length}
-                    </b>
+                    <b>{awardCount} won</b>
                     <ChevronRight />
                   </button>
                   <div className="search">
@@ -2152,7 +2157,9 @@ export default function Home() {
                     <button className="row" key={n} onClick={() => inspect(n)}>
                       {icon(n)}
                       {n}
-                      {awards[n] && <Trophy size={16} fill="#ffde63" />}
+                      {Object.hasOwn(awards, n) && (
+                        <Trophy size={16} fill="#ffde63" />
+                      )}
                       <ChevronRight />
                     </button>
                   ))}

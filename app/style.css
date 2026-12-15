@@ -1287,6 +1287,7 @@ a:focus-visible {
 }
 .firstNotice span {
   display: block;
+  overflow-wrap: anywhere;
   font-size: 14px;
   font-weight: 600;
 }
@@ -1322,6 +1323,9 @@ a:focus-visible {
   letter-spacing: -1px;
 }
 .awardTicket h3 {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
   margin: 0 0 5px;
   background: #dbccff;
   border: 2px solid;

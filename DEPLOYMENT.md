@@ -25,7 +25,7 @@ A database alone enables world firsts. The database and at least one key enable 
 
 ### First run on a new database
 
-Skip this section if the target Neon database already has the five game tables and 180 milestones. Database setup is separate from the web build.
+Skip this section if the target Neon database already has the five game tables and 180 built-in milestones. Online trophies use the existing tables. The first verified claim registers each additional title automatically. Database setup is separate from the web build.
 
 For a fresh checkout, install dependencies and create a private environment file. The copy command preserves an existing file.
 

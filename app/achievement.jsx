@@ -9,7 +9,6 @@ import {
   X,
   ExternalLink,
 } from "lucide-react";
-import { art } from "./engine.mjs";
 import Pixel from "./pixels";
 
 export function FirstNotice({ name, share, dismiss }) {
@@ -31,7 +30,7 @@ export function FirstNotice({ name, share, dismiss }) {
 }
 
 // Portrait PNG for social apps that accept images instead of prefilled links.
-function storyCard(name, site) {
+function storyCard(name, emoji, site) {
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
   canvas.height = 1920;
@@ -71,7 +70,7 @@ function storyCard(name, site) {
   text("WORLD FIRST", 834, 76, purple);
   text("I was first to unlock", 939, 55);
   box(135, 1009, 810, 185, yellow);
-  text(art[name] + "  " + name, 1128, 73, ink, 740);
+  text(emoji + "  " + name, 1128, 73, ink, 740);
   text("Who’s next?", 1330, 57);
   if (site) {
     text("Try this game here", 1558, 52);
@@ -80,14 +79,14 @@ function storyCard(name, site) {
   return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 }
 
-export function ShareAward({ name, earnedAt, site }) {
+export function ShareAward({ name, emoji = "🏆", earnedAt, site }) {
   const [note, status] = useState(""),
     [file, prepare] = useState(null);
   useEffect(() => {
     let active = true;
     prepare(null);
     document.fonts.ready
-      .then(() => storyCard(name, site))
+      .then(() => storyCard(name, emoji, site))
       .then((blob) => {
         if (!active) return;
         if (!blob) throw Error();
@@ -106,7 +105,7 @@ export function ShareAward({ name, earnedAt, site }) {
     return () => {
       active = false;
     };
-  }, [name, site]);
+  }, [name, emoji, site]);
   const title = "I was the first to unlock " + name + " in Merge Conflict!";
   const message = promote(title, site);
   const esc = encodeURIComponent;
@@ -153,7 +152,7 @@ export function ShareAward({ name, earnedAt, site }) {
         <b>World first</b>
         <span>You were the first to unlock</span>
         <h3>
-          {art[name]} {name}
+          {emoji} {name}
         </h3>
         <small>
           Merge Conflict · {new Date(earnedAt).toLocaleDateString()}

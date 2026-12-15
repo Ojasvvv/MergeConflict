@@ -1,16 +1,23 @@
 import { hasCerebras } from "../craft/providers.mjs";
 import { neon } from "@neondatabase/serverless";
+import { milestones } from "../../milestones.mjs";
 import { claim, publicSite } from "./claim.mjs";
 
 export const dynamic = "force-dynamic";
 export async function GET(request) {
-  if (
-    process.env.DATABASE_URL &&
-    new URL(request.url).searchParams.has("claimed")
-  ) {
+  const scope = new URL(request.url).searchParams.get("claimed");
+  if (process.env.DATABASE_URL && scope !== null) {
     try {
       const db = neon(process.env.DATABASE_URL);
-      const rows = await db.query("SELECT element FROM mc_world_firsts");
+      // Online titles are open-ended. The trophy panel already knows its own
+      // results and only needs live standings for the curated list.
+      const rows =
+        scope === "milestones"
+          ? await db.query(
+              "SELECT element FROM mc_world_firsts WHERE element = ANY($1::text[])",
+              [milestones],
+            )
+          : await db.query("SELECT element FROM mc_world_firsts");
       return Response.json(
         { claimed: rows.map((row) => row.element) },
         { headers: { "Cache-Control": "no-store" } },

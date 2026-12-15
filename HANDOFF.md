@@ -117,7 +117,7 @@ Check `GET /api/first` for public configuration. At handoff it returned `{"site"
 | `schema.sql`, `setup-db.mjs`, `catalog.mjs` | Database tables and milestone seed |
 | `offline.mjs`, `README.md`, `DEPLOYMENT.md` | Standalone build, player guide, stack, architecture and hosting |
 
-The packaged game has 5,273 items, 53,947 explicit recipes, 42 challenge goals and 180 eligible world firsts in nine categories. The last exhaustive audit checked 13,904,901 unordered pairs, including self-pairs. Rules and explicit recipes produced 4,044,425 successful combinations and zero dead-end items. This audit covers deterministic behavior.
+The packaged game has 5,273 items, 53,947 explicit recipes, 42 challenge goals and 180 built-in milestones in nine categories. Every accepted online discovery can also win a world first. The last exhaustive audit checked 13,904,901 unordered pairs, including self-pairs. Rules and explicit recipes produced 4,044,425 successful combinations and zero dead-end items. This audit covers deterministic behavior.
 
 ## Worked examples
 
@@ -213,7 +213,7 @@ In `app/engine.mjs` the numeric lookup key is `min(i,j) × catalogSize + max(i,j
 - Labels use the available width before wrapping. The board and inventory both kept “Reminder App Invoice” on one line without overflow at a 375 px viewport. Item descriptions have been removed from gameplay, new saves and recipe responses.
 - The board memoizes cards, draws pixel art with one path per color and batches redundant viewport saves. Inventory taps can reuse a visible result from a previous tap. Dragging moves a card independently.
 - IndexedDB through `idb-keyval` stores the save under `mc1` and anonymous award retry tokens under `mc-first:<name>`. A session marker `mc-exit` protects free play when a player exits a challenge and reloads immediately.
-- World firsts are independent of provider availability. The web app sends a milestone, anonymous token and recipe ancestry to `POST /api/first`. The server replays the path and records a single winner per eligible item in `mc_world_firsts`. A retry with the same token can recover a win. `GET /api/first?claimed` lists claimed milestones. Each database has its own race. The offline file cannot submit claims.
+- World firsts are independent of provider availability. The web app sends an eligible title, anonymous token and recipe ancestry to `POST /api/first`. The server replays the path and records a single winner per eligible item in `mc_world_firsts`. A retry with the same token can recover a win. `GET /api/first?claimed` lists all claimed titles. The trophy panel requests only the built-in standings via `GET /api/first?claimed=milestones` and adds online titles from the player’s checked results and wins. Each database has its own race. The offline file cannot submit claims.
 - A world-first notice takes priority and dismisses after five visible seconds. Reopen a win from Discoveries → World firsts. Sharing supports text, drafts and a portrait PNG. Device support determines whether the image opens a share sheet or downloads. A reachable public HTTPS `SITE_URL` adds the link. The offline build reads the public address during bundling. The web app uses the configured URL and falls back to a valid public HTTPS origin. Setting a URL does not deploy the app.
 
 ## State and persistence
@@ -234,7 +234,7 @@ In `app/engine.mjs` the numeric lookup key is `min(i,j) × catalogSize + max(i,j
 | `extra` | Pair key to accepted cloud card | Stores the title and emoji from an accepted response or a used snapshot card. The whole snapshot stays in memory. |
 | `wins`, `pins`, `target` | Won goals, favorite names and optional collection target | Pins support the inventory favorite filter. A completed target stops directing hints. |
 | `sound`, `dark`, `sparks` | Persisted preferences | Fresh sound is on. Sparks are enabled unless explicitly false. Cloud routing is automatic when configured. |
-| `checked`, `awards` | Processed milestones and won-name to earned-time mapping | A checked milestone can be a loss. Only a verified win enters the award map. |
+| `checked`, `awards` | Processed titles and won-name to earned-time mapping | A checked title can be a loss. Only a verified win enters the award map. |
 | `viewport`, `lastFreeView` | Current camera and the pre-challenge free camera | Autosave attaches camera state. Export serializes the current game data object, so do not depend on an exact camera round trip. |
 | `latest.current`, `completeCraft.current` | Most recent state and completion callback | Protect against stale closures while another job, search or gesture is active |
 | `requests.current`, `jobs` | Map of live jobs and renderable list | The map owns cancellation and deduplication. The list drives pending feedback. |
@@ -268,7 +268,7 @@ A save fixture has the following representative shape. This deliberately abbrevi
 3. The RegTest fix triggers on a specific saved pair. It repairs the relevant inventory, tiles, history, old recent entries, pins, target and extra-card keys. Avoid sweeping text replacements on unrelated user data.
 4. `update(next)` updates the latest-state ref before scheduling React state. Progress changes schedule persistence immediately. Camera-only changes wait 240 ms. A later update can supersede a queued camera save. An exit marker is removed only after the current save commits.
 5. Settings exports `merge-conflict.json`. Import checks the basic game structure, known challenge goal, string item names, tile membership, finite coordinates, history keys and legacy arrays. Confirmation replaces the current browser's progress. Pending crafts are cancelled, temporary misses and undo history are cleared, and the camera is centered.
-6. Exported data moves local progress between devices. The per-milestone retry token is a separate IndexedDB entry. Export does not transfer that browser credential or change the database winner. Import validation is structural. A local file is not evidence of an independently verified win.
+6. Exported data moves local progress between devices. The per-title retry token is a separate IndexedDB entry. Export does not transfer that browser credential or change the database winner. Import validation is structural. A local file is not evidence of an independently verified win.
 
 There is no account-based save sync, explicit multi-tab conflict resolution or version-by-version migration registry. A second tab can save a different snapshot. Reproduce save bugs with a single tab first. Keep the pre-change fixture, inspect its field names locally and avoid attaching player data to issue reports. If storage is unavailable, preserve the still-open game with Export save before closing it.
 
@@ -319,8 +319,8 @@ All public game endpoints are same-origin Next.js route handlers. The browser ne
 | Method and route | Response or behavior |
 |---|---|
 | `GET /api/first` | No-store configuration containing `site`, `enabled` and `cerebras`. Database presence drives `enabled`. Database plus a nonblank key drives `cerebras`. |
-| `GET /api/first?claimed` | With a database, returns `{"claimed":["Open Source"]}` or other claimed titles. A failed lookup returns HTTP 503. Without a database the code falls through to the configuration response. |
-| `POST /api/first` | Accepts JSON containing a milestone name, ancestry path and token. Returns a winner receipt, a losing result or an HTTP error. It can permanently award a milestone. |
+| `GET /api/first?claimed` | With a database, returns `{"claimed":["Open Source"]}` or other claimed titles. Use `?claimed=milestones` to limit results to the built-in list. A failed lookup returns HTTP 503. Without a database the code falls through to the configuration response. |
+| `POST /api/first` | Accepts JSON containing a title, ancestry path and token. Returns a winner receipt, a losing result or an HTTP error. It can permanently award a trophy. |
 | `GET /api/craft` | Returns an array of `{pair,name,emoji}` rows, sorted by pair, limited to 512 permanent successes. Unconfigured returns an empty list. A database failure returns an empty list with HTTP 503. |
 | `POST /api/craft` | Accepts two titles. Can resolve locally, read the shared cache, call Cerebras, reserve quota and persist a result. Most operational errors are JSON with an `error` field and HTTP 200. Inspect the body as well as the status. |
 
@@ -365,7 +365,7 @@ Free play gesture
                            └─ no result → release lease ► miss or error
 Browser receives response → check job identity → show feedback on failure
                          → on success update inventory and eligible tiles
-                         → persist progress and check eligible milestone
+                         → persist progress and check world-first eligibility
 ```
 
 The client tests duplicate in-flight keys before branching to online or local work. The diagram groups fast paths for readability. The order of approval, response handling and persistence matters more than the wall-clock order of independent jobs.
@@ -438,8 +438,8 @@ The five-second budget starts inside the generator. Database acquisition, waitin
 | `mc_elements` | `slug` primary key, display name, emoji, legacy required description | The original accepted representation wins a slug collision. New inserts set description to an empty string. |
 | `mc_recipes` | Exact unordered `pair` primary key, nullable element reference `result`, UUID `owner` and `expires` | Null result can be a live lease. A permanent successful recipe uses infinite expiry. |
 | `mc_quota` | Bucket primary key, used count and creation time | Daily and per-minute counters share a table. Resetting this table changes real budgets. |
-| `mc_milestones` | Element primary key and category | `catalog.mjs` upserts current categories. Removing a name from the source does not automatically purge an old row. |
-| `mc_world_firsts` | One row per milestone with claim hash, winning pair and timestamp | A public game race is scoped to its database. Keep these rows intact across builds. |
+| `mc_milestones` | Element primary key and category | `catalog.mjs` upserts the curated categories. Verified online claims register new titles as `Online discovery`. Removing a name from the source does not automatically purge an old row. |
+| `mc_world_firsts` | One row per winning title with claim hash, winning pair and timestamp | A public game race is scoped to its database. Keep these rows intact across builds. |
 
 `setup-db.mjs` reads `schema.sql` and seeds milestones in a transaction. It uses create-if-absent statements and category upserts. It is a bootstrap tool. It does not perform arbitrary schema migrations, replay progress or restore an older database. Local browser saves never live in these tables.
 
@@ -477,7 +477,7 @@ WHERE r.pair = 'Rubber Duck|Zombie Process';
 SELECT used FROM mc_quota
 WHERE bucket = to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD');
 
-SELECT count(*) AS eligible FROM mc_milestones;
+SELECT count(*) AS registered FROM mc_milestones;
 SELECT count(*) AS claimed FROM mc_world_firsts;
 ```
 
@@ -489,11 +489,15 @@ An empty daily query can mean there has been no reservation today. An empty pair
 
 For Open Source, an example ancestry in order is `Human|Logic` → Brain, `Brain|Human` → Developer, `Human|Human` → Team, `Developer|Team` → Git, `Brain|Git` → Open Source. This is a deterministic example for offline or intercepted testing. Playing it against the connected database can win a real first.
 
-`proof(history,pair)` records the first recipe that produced each result. It walks backward from the requested ingredients to retain only required ancestors, then reverses them into replay order. The client creates 32 random bytes as 64 lowercase hex characters and keeps them in IndexedDB per milestone. It sends the name, path and token with a 12-second client timeout. A pending set suppresses parallel submissions of the same name.
+`proof(history,pair)` records the first recipe that produced each result. It walks backward from the requested ingredients to retain only required ancestors, then reverses them into replay order. The client creates 32 random bytes as 64 lowercase hex characters and keeps them in IndexedDB per title. It sends the name, path and token with a 12-second client timeout. A pending set suppresses parallel submissions of the same name.
 
-The server requires a known milestone, a valid token, 1–512 recipe keys, a maximum 85-unit key and canonical pair ordering. It replays from the four starters using packaged rules followed by available stored recipes. Each step must use already available ingredients, add a new result and reach the claimed name only on the last step. A historic path can fail replay if a required shared recipe is missing or has changed.
+The server requires a title, a valid token, 1–512 recipe keys, a maximum 85-unit key and canonical pair ordering. It replays from the four starters using packaged rules followed by permanent stored recipes (`expires = 'infinity'`). Each step must use already available ingredients, add a new result and reach the claimed name only on the last step. A historic path can fail replay if a required shared recipe is missing or has changed.
 
-The server hashes the token with SHA-256. The primary key permits one winner per name. A repeated submission with the same hash can retrieve its original timestamp. A different token cannot replace it. The client records processed milestones after a valid response. A failed request leaves the milestone retryable on a later matching craft. There is no automated backfill of prior offline wins.
+The final pair must unlock a curated milestone or have a permanent online recipe for exactly this title. A shared ancestor cannot qualify an ordinary deterministic final pair. Fresh responses, shared snapshot hits and merges from a saved online recipe all use this check. The server registers newly verified titles and writes the claim in the same SQL statement. A title that also appears in the curated catalog keeps its original category.
+
+The first verified claim to reach the database wins, even if several browsers share the same pending generation. Every player receives the recipe. Only the winner sees a notice or share action. The trophy list can display “Already claimed” for the others. A failed claim can be retried by repeating the merge.
+
+The server hashes the token with SHA-256. The primary key permits one winner per name. A repeated submission with the same hash can retrieve its original timestamp. A different token cannot replace it. The client records processed titles after a valid response. There is no automated backfill of prior offline wins.
 
 | Award POST result | Interpretation |
 |---|---|
@@ -554,9 +558,9 @@ The following table preserves a previous direct Cerebras trial before the new sh
 
 | Check | Result | Interpretation |
 |---|---|---|
-| Offline startup | 113.4 ms median over seven loads | First board tile in laptop Chromium at 390 × 844 |
-| Electricity + Human | 1.7 ms median and 8.3 ms p95 over 84 merges | Scripted second click to board mutation |
-| Standalone HTML | 1,697,125 bytes | Includes styles, fonts and the game index |
+| Offline startup | 114.3 ms median over seven loads | First board tile in laptop Chromium at 390 × 844 |
+| Electricity + Human | 1.75 ms median and 8.2 ms p95 over 84 merges | Scripted second click to board mutation |
+| Standalone HTML | 1,697,617 bytes | Includes styles, fonts and the game index |
 | Logic + Runtime Error in a fresh connected browser | Segfault in 1,976 ms, reverse POST 5.4 ms | One real web request, verified in inventory and database snapshot |
 | Blame + Human | Human Error in 1,809 ms, reverse POST 8 ms | One real request from a local Node client |
 | Chatbot + Lie | Hallucination in 861 ms, reverse POST 5 ms | One real request from a local Node client |
@@ -576,7 +580,7 @@ In both examples the generation stage was largest. The combined database stages 
 
 ### Release evidence
 
-The production and standalone builds passed the 42 challenge routes on 15 December 2026. The browser checks covered 14 viewport sizes, a 19-step discovery, save persistence, reversed pairs, concurrent requests, an outage with successful retry, sound controls, the five-second award notice and share artwork. A disposable PostgreSQL instance verified race behavior for all 180 milestones with four competing tokens each. Provider calls and award submissions were intercepted in browser checks.
+The production and standalone builds passed the 42 challenge routes on 15 December 2026. The browser checks covered 14 viewport sizes, a 19-step discovery, save persistence, reversed pairs, concurrent requests, an outage with successful retry, sound controls, the five-second award notice and share artwork. A disposable PostgreSQL instance verified race behavior for all 180 milestones with four competing tokens each. Provider calls and award submissions were intercepted in browser checks. Two profiles exercised a generated result, trophy-list status, persistence and story artwork against a disposable database. Chained recipes, expired entries, a second pair returning the same title and concurrent claims were also checked.
 
 A previous live browser session confirmed an uncached request, reversed cache reuse and persistence through the shared snapshot before the launch reset. The current pass made no new production discoveries.
 
@@ -584,7 +588,7 @@ A previous live browser session confirmed an uncached request, reversed cache re
 
 1. Run `npm ci`, `npm run offline` and `npm run build`. Start the site with `npm start -- -H 127.0.0.1 -p 3091`.
 2. Open the standalone file without networking. Merge Time with itself, then double Deadline and double Burnout. The result is Goat Farmer. Verify level-up text clears the tile.
-3. In a fresh browser, run the [six-move route](README.md#your-first-pull-request). Reload to check progress. Export a save, then import it in a separate browser profile.
+3. In a fresh browser, run the [six-move route](docs/images/six-merges.png). Reload to check progress. Export a save, then import it in a separate browser profile.
 4. Verify the configuration and read-only routes described in the [deployment guide](DEPLOYMENT.md). Use an isolated preview database for the remaining checks.
 5. Create Runtime Error using the worked example. Merge it with Logic and repeat the pair in reverse. Only the initial unseen pair should need generation. Confirm a second browser receives the same accepted name and emoji.
 6. Simulate a failed craft request. Verify the service notice identifies the pair and that the ingredients remain usable. Dismiss the message, retry and confirm only the successful answer is added.

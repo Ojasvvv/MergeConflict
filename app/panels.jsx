@@ -9,7 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { goals } from "./engine.mjs";
-import { milestoneRows } from "./milestones.mjs";
+import { milestoneRows, milestones } from "./milestones.mjs";
 
 function remaining(run) {
   const n = run.limit - run.count;
@@ -175,7 +175,7 @@ export function TrophyList({ awards, icon, shareFirst, online, checked }) {
   useEffect(() => {
     if (offline || !online) return;
     const controller = new AbortController();
-    fetch("/api/first?claimed", { signal: controller.signal })
+    fetch("/api/first?claimed=milestones", { signal: controller.signal })
       .then((r) => r.json())
       .then(({ claimed }) =>
         load(Array.isArray(claimed) ? new Set(claimed) : false),
@@ -185,7 +185,13 @@ export function TrophyList({ awards, icon, shareFirst, online, checked }) {
       });
     return () => controller.abort();
   }, [online, offline]);
-  const rows = milestoneRows
+  // Show only online titles this player has actually encountered.
+  const won = new Set(Object.keys(awards));
+  const played = new Set([...(checked || []), ...won]);
+  const discoveries = [...played]
+    .filter((element) => !milestones.includes(element))
+    .map((element) => ({ element, category: "Online discovery" }));
+  const rows = [...milestoneRows, ...discoveries]
     .filter(({ element, category }) =>
       (element + " " + category)
         .toLowerCase()
@@ -193,14 +199,14 @@ export function TrophyList({ awards, icon, shareFirst, online, checked }) {
     )
     .sort(
       (a, b) =>
-        Number(!!awards[b.element]) - Number(!!awards[a.element]) ||
+        Number(won.has(b.element)) - Number(won.has(a.element)) ||
         a.element.localeCompare(b.element),
     );
   return (
     <>
       <p>
-        Be the first to craft one of {milestoneRows.length} rare discoveries in
-        free play or a challenge. Each has one trophy worldwide.
+        Race for {milestoneRows.length} built-in milestones and every new online
+        discovery. Each title has one winner worldwide.
       </p>
       {offline ? (
         <small>Open the online game to enter the race.</small>
@@ -210,41 +216,38 @@ export function TrophyList({ awards, icon, shareFirst, online, checked }) {
       <div className="search">
         <Search size={17} />
         <input
-          aria-label="Search milestones"
-          placeholder="Search milestones or categories"
+          aria-label="Search trophies"
+          placeholder="Search trophies or categories"
           value={search}
           onChange={(e) => find(e.target.value)}
         />
       </div>
       <div className="trophyList" key={search}>
-        {rows.length === 0 && <p>No milestones found.</p>}
-        {rows.map(({ element: n, category }) => {
-          const taken = claims ? claims.has(n) : checked?.includes(n);
-          return (
-            <button
-              className="row"
-              key={n}
-              disabled={!awards[n]}
-              onClick={() => shareFirst(n)}
-            >
-              {icon(n)}
-              <div>
-                {n}
-                <small>{category}</small>
-              </div>
-              <span className={awards[n] ? "yours" : taken ? "claimed" : ""}>
-                {awards[n]
-                  ? "You were first · Share"
-                  : taken
-                    ? "Already claimed"
-                    : claims
-                      ? "Unclaimed"
-                      : "Rare milestone"}
-              </span>
-              {awards[n] && <Trophy size={16} fill="#ffde63" />}
-            </button>
-          );
-        })}
+        {rows.length === 0 && <p>No trophies found.</p>}
+        {rows.map(({ element: n, category }) => (
+          <button
+            className="row"
+            key={n}
+            disabled={!won.has(n)}
+            onClick={() => shareFirst(n)}
+          >
+            {icon(n)}
+            <div>
+              {n}
+              <small>{category}</small>
+            </div>
+            {won.has(n) ? (
+              <>
+                <span className="yours">You were first · Share</span>
+                <Trophy size={16} fill="#ffde63" />
+              </>
+            ) : played.has(n) || (claims && claims.has(n)) ? (
+              <span className="claimed">Already claimed</span>
+            ) : (
+              <span>{claims ? "Unclaimed" : "Rare milestone"}</span>
+            )}
+          </button>
+        ))}
       </div>
     </>
   );

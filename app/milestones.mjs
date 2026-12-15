@@ -1,4 +1,4 @@
-// Only named discoveries qualify. Product variations never enter the race.
+// The built-in race is curated. Verified online results qualify separately.
 export const categories = {
   "Languages & frameworks":
     "C|C++|Java|JavaScript|TypeScript|Python|Rust|HTML|CSS|React|Next.js|Node.js|Django|Spring|Tailwind|Styled Components|Bash|SQL|VBA|Full Stack",
