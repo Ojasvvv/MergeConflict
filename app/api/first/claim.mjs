@@ -1,4 +1,3 @@
-import { infer } from "../../pair-model.mjs";
 import { createHash } from "node:crypto";
 import { key, combine, base } from "../../engine.mjs";
 import { milestones } from "../../milestones.mjs";
@@ -36,8 +35,7 @@ export async function claim({ name, token, path }, query) {
   }
   const items = new Set(base);
   for (const step of pairs) {
-    const result =
-      step.result || stored.get(step.pair) || infer(step.a, step.b);
+    const result = step.result || stored.get(step.pair);
     if (
       !result ||
       !items.has(step.a) ||

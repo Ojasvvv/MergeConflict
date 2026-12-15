@@ -1,6 +1,4 @@
 import { hasCerebras, keysFrom } from "./providers.mjs";
-import { extraCards } from "../../associations.mjs";
-import { infer } from "../../pair-model.mjs";
 import { acquire, makeCache, commitRecipe } from "./cache.mjs";
 import { cerebrasGenerate as generate } from "./cerebras.mjs";
 import { neon } from "@neondatabase/serverless";
@@ -48,7 +46,7 @@ export async function POST(req) {
     const raw = await req.text();
     if (raw.length > 450) return json({}, { status: 400 });
     const { a, b, provider, model } = JSON.parse(raw);
-    // Accept the previous Cerebras client while rejecting model overrides.
+    // Accept the previous Cerebras client while rejecting overrides.
     if (
       (provider !== undefined && provider !== "cerebras") ||
       model !== undefined ||
@@ -56,11 +54,10 @@ export async function POST(req) {
       !clean(b)
     )
       return json({}, { status: 400 });
-    const available = hasCerebras(process.env);
-    const local = combine(a, b) || (!available && infer(a, b));
-    if (local)
-      return json({ name: local, emoji: art[local], ...extraCards.get(local) });
-    if (!available) return json({ error: "Cloud play is not configured" });
+    const resultName = combine(a, b);
+    if (resultName) return json({ name: resultName, emoji: art[resultName] });
+    if (!hasCerebras(process.env))
+      return json({ error: "Cloud play is not configured" });
     const pair = key(a, b);
     const { DATABASE_URL, DAILY_LIMIT } = process.env;
     const timings = [];
@@ -122,7 +119,7 @@ async function resolvePair(req, a, b, pair, apiKeys, sql, limit, mark) {
   if (!state.acquired) {
     if (state.settled) return hit(state);
     if (!available)
-      return { error: "Cloud play is cooling down. Local recipes still work." };
+      return { error: "Cloud play is cooling down. Built-in recipes still work." };
     // Another instance owns this pair. Same-process waits share one promise.
     const until = Date.now() + 5500;
     while (Date.now() < until) {

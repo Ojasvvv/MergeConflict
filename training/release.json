@@ -1,6 +1,0 @@
-{
-  "variant": "web",
-  "threshold": 0.25,
-  "primaryThreshold": 0.5,
-  "agreementThreshold": 0.05
-}

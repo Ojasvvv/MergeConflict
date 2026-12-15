@@ -1,5 +1,5 @@
 import { cerebrasModel } from "./providers.mjs";
-import { extraCards } from "../../associations.mjs";
+import { extraCards } from "../../extra-cards.mjs";
 import { art, base } from "../../engine.mjs";
 
 export const slug = (n) =>

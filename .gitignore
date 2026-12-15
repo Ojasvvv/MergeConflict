@@ -3,7 +3,7 @@ node_modules
 .env*
 !.env.example
 
-# Local build and training scratch
+# Local build and scratch files
 *.zip
 .venv/
 __pycache__/
@@ -15,3 +15,16 @@ __pycache__/
 *.log
 playwright-report/
 test-results/
+
+# Private verification scripts and fixtures
+*.test.mjs
+/test.mjs
+/playtest.mjs
+/*-browser.mjs
+/smoke.mjs
+/timing.mjs
+/audit.mjs
+/recipe-audit.json
+/check-cerebras.mjs
+/fixtures/
+/verify-local.sh

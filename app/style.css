@@ -2866,3 +2866,17 @@ main.night {
     padding-block: 4px;
   }
 }
+
+/* On short desktop boards, leave the lower starter row clear for results. */
+@media (min-width: 881px) and (max-height: 680px) {
+  .toast {
+    top: 12px;
+    bottom: auto;
+    max-width: min(460px, calc(100% - 160px));
+    padding: 8px 14px;
+    font-size: 15px;
+  }
+  section:has(.toast) :is(.top, .tracking) {
+    visibility: hidden;
+  }
+}

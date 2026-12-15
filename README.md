@@ -1,45 +1,145 @@
-# Merge Conflict
-
-**Start with Electricity, Logic, Human and Time. See how long it takes to invent technical debt.**
-
-Merge Conflict is a browser game about the strange things that happen when developers put two ideas together. Drag one card onto another, or tap twice. Every discovery gives you another ingredient. Some combinations lead to programming languages. Others lead to a ruined weekend.
-
-[Download the offline game](https://github.com/Ojasvvv/MergeConflict/raw/refs/heads/main/Merge%20Conflict.html) · [Run locally](#run-locally) · [Developer handoff](HANDOFF.md) · [Training report](training/MODEL.md)
-
-![Merge Conflict in dark mode, with four pixel-art starters on the board, a hint button and the collection at right](docs/images/midnight.png)
-
-## Your first five minutes
-
-Try **Logic + Time**. Combine the result with **Logic** again. You’ve written your first line of Code. Now add Electricity and see what happens when you run it.
-
-- **Free play** keeps every discovery. Try an item with itself. Pick up a card and look for gold sparks on ingredients that can unlock something new.
-- **Challenges** give you a fresh board, a target and a move budget. Only successful merges cost moves. End the run whenever you want to return to your own board.
-- **Collections** let you choose a missing item and work toward it. Get a hint places the next two ingredients on the board.
-- **World firsts** are a race for 180 special discoveries. The first verified player to reach an eligible item earns its trophy. Open Discoveries → World firsts to see the standings or share a win.
-- **Discovery paths** remember how you got there. Open a card to copy the entire chain, including a link to the game when a public address is configured.
+<h1 align="center">Merge Conflict</h1>
 
 <p align="center">
-  <img src="docs/images/discovery.png" width="30%" alt="A long numbered path to Tech Debt with a pinned Copy path button">
-  <img src="docs/images/challenges.png" width="30%" alt="Challenge picker with goals and move limits">
-  <img src="docs/images/preferences.png" width="30%" alt="Dark mode settings and game progress controls">
+  <strong>How many deadlines does it take to quit software and raise goats?</strong>
 </p>
 
-### Controls
+<p align="center">
+  <a href="https://mergeconflict.ojasv.tech/"><strong>Play at mergeconflict.ojasv.tech ↗</strong></a>
+  &nbsp; · &nbsp;
+  <a href="https://github.com/Ojasvvv/MergeConflict/raw/refs/heads/main/Merge%20Conflict.html">Download for offline play</a>
+  &nbsp; · &nbsp;
+  <a href="#architecture">Architecture</a>
+  &nbsp; · &nbsp;
+  <a href="DEPLOYMENT.md">Deploy your own</a>
+</p>
 
-| Action | Touch or mouse | Keyboard |
-|---|---|---|
-| Combine | Tap two inventory items or drag one tile onto another | Focus an ingredient and activate it twice or choose a partner |
-| Find an item | Search Elements | `/` focuses search, Enter selects the first match |
-| Reposition | Drag empty space to pan, drag a tile to move it | Tab through the board tools |
-| Undo a board change | Use the undo arrow | Ctrl+Z or Cmd+Z |
-| Inspect a discovery | Open the book or right-click a card | Escape closes the current panel |
-| Preserve progress | Settings → Export save | Import the JSON on the destination device |
+[![A gameplay recording. Drag Time onto Time to discover Deadline, double Deadline to get Burnout, then double Burnout to become a Goat Farmer.](docs/images/three-merges.gif)](https://mergeconflict.ojasv.tech/)
 
-Progress lives in the browser’s IndexedDB. A file opened from disk, a localhost tab and a public website can each have different saves. Export before changing browsers, clearing storage or switching devices. Undo restores the board and preserves unlocked items.
+You get four cards. **Electricity, Logic, Human and Time.** Drag two together or tap them in your inventory. Keep whatever you make and use it in the next merge. A few minutes later you’re trying to figure out how a perfectly reasonable side project turned into Abandonware.
+
+**5,273 built-in items · 4,044,425 working pairs · 42 challenges · 180 world firsts**
+
+## Your first pull request
+
+Try making **Merge Conflict** in six merges. Every ingredient you unlock stays in your inventory, so you can use the same card on both sides.
+
+<details>
+<summary>One hint</summary>
+
+You need two branches. Start by putting a human and some logic in the same room.
+
+</details>
+
+<details>
+<summary>Show the six moves</summary>
+
+| Move | Combine | Unlock |
+| ---: | --- | --- |
+| 1 | Human + Logic | Brain |
+| 2 | Brain + Human | Developer |
+| 3 | Human + Human | Team |
+| 4 | Developer + Team | Git |
+| 5 | Git + Git | Branch |
+| 6 | Branch + Branch | Merge Conflict |
+
+</details>
+
+## Pick your next obsession
+
+- **Beat a friend to a world first.** Each of the 180 trophies has one winner across the whole site. Get there first and share the story card. The server checks every merge in your path.
+- **Make Coffee in three moves.** Challenges give you a target, a fresh board and a move budget. Your free-play board will be right where you left it.
+- **Explain yourself.** Open a discovery and copy the entire chain of decisions that led you to Tech Debt. Compare paths with a friend.
+- **Go off script.** Try an odd pair in online free play. If the game accepts a new recipe, the next player who tries that pair gets the same result. Gold sparks point out built-in discoveries you’ve missed.
+
+<p align="center">
+  <img src="docs/images/phone-play.png" width="30%" alt="Discovering Touch Grass after a four-merge chain in mobile dark mode">
+  <img src="docs/images/challenges.png" width="30%" alt="Challenge picker with goals and move budgets">
+  <img src="docs/images/discovery.png" width="30%" alt="The route from Logic Gate through Ruined Weekend to Tech Debt">
+</p>
+
+**No account required.** Your browser saves your board automatically. Use **Settings → Export save** before changing devices or switching from the offline file to the website. Import it on the other side to pick up where you left off.
+
+<details>
+<summary>Controls and shortcuts</summary>
+
+| Action | How |
+| --- | --- |
+| Combine | Drag one tile onto another or tap two ingredients |
+| Find a card | Press `/` to search, then Enter to select the first match |
+| Get unstuck | Choose a target from a collection, then press **Get a hint** |
+| Inspect a card | Right-click it or open **Discoveries** |
+| Move around | Drag empty space to pan and use the zoom controls to fit the board |
+| Undo | Press Ctrl+Z or Cmd+Z to put the tiles back. You keep your discoveries. |
+| Close a panel | Press Escape |
+
+</details>
+
+## Architecture
+
+The game runs in the browser. Two Next.js routes manage the shared recipe book and the race for world firsts.
+
+```mermaid
+flowchart TD
+  subgraph Client["Browser"]
+    Board["React board and inventory"] --> Engine["Recipe index and family rules"]
+    Board <-->|"Save and restore"| Saves[("IndexedDB")]
+    Engine -->|"Known result"| Board
+  end
+  subgraph Server["Next.js on Node.js"]
+    Craft["POST /api/craft"] --> Cache["Recipe cache and request deduplication"]
+    Cache -->|"Unseen pair with a lease"| Generate["Generate and validate"]
+    Award["POST /api/first"] --> Replay["Replay the discovery path"]
+  end
+  Engine -->|"Unresolved online pair"| Craft
+  Board -->|"Eligible milestone"| Award
+  Cache <-->|"Look up pair and reserve quota"| DB[("Neon PostgreSQL")]
+  Generate <-->|"Two ingredient names"| Service["Cerebras"]
+  Generate -->|"Commit accepted recipe"| DB
+  Replay <-->|"Read recipes and claim trophy"| DB
+```
+
+### What happens when two cards touch?
+
+1. **The browser looks first.** A build step packs 53,947 explicit recipes into a numeric index. Rules for related products expand that to over four million working pairs without listing every combination. The browser checks these rules, your saved recipes and a snapshot of up to 512 shared answers. Challenges use only the built-in rules.
+2. **One pair gets one key.** `Coffee + Code` and `Code + Coffee` share a lookup. The board can keep four different requests in flight. Duplicate requests share work inside a server process. A short PostgreSQL lease coordinates separate processes.
+3. **Only an unseen online pair needs generation.** The server sends the two titles to Cerebras. It checks suggestions for repeated ingredients, weak word splices, invalid names and malformed emoji. It stores the accepted item and recipe together before replying. A failed attempt leaves the pair available for a retry.
+4. **World firsts have their own route.** The server starts with the four original cards and replays the submitted path against built-in and stored recipes. A unique database key awards the trophy to one player. A retry token lets that player recover the receipt if the response was lost.
+
+### How fast is a merge?
+
+A built-in **Electricity + Human** merge took **1.7 ms** at the median and **8.3 ms** at the 95th percentile across 84 scripted merges in desktop Chromium at a phone-sized viewport. That measures the second click to the board update. Fresh online recipes also wait for the network, generation and database writes. See [the measurements](HANDOFF.md#measured-performance-and-diagnostics) for both paths.
+
+### Tech stack
+
+| Layer | Technology | Job |
+| --- | --- | --- |
+| Web app | Next.js 16 App Router, React 19, JavaScript and JSX | Board, inventory, challenges and server routes |
+| Interaction | CSS, Pointer Events, SVG pixel art, Lucide React | Touch, keyboard and mouse controls, responsive layouts and dark mode |
+| Typography and sound | Fontsource DM Sans, Space Grotesk and Caveat, Web Audio API | Bundled fonts and synthesized game sounds |
+| Game engine | ES modules, typed arrays, Maps and Sets | Recipe lookup, product rules, hint paths and collection tracking |
+| Personal progress | IndexedDB via `idb-keyval`, JSON import and export | Browser saves, preferences and portable progress |
+| Sharing | Canvas 2D, Web Share API and Clipboard API | Portrait PNGs, text and discovery paths |
+| Server | Node.js 24, Next.js Route Handlers, Fetch, Node Crypto | Validation, request sharing, timeouts, quotas and anonymous awards |
+| Shared data | Neon PostgreSQL, `@neondatabase/serverless`, SQL | Durable recipes, generation leases, usage counters and winners |
+| Online suggestions | Cerebras API | Short candidate names and emoji for unfamiliar pairs |
+| Developer tools | TypeScript compiler, Node and React type definitions, Prettier | Type tooling and source formatting for the JavaScript project |
+| Build and delivery | npm, webpack, esbuild, GitHub and optional Vercel hosting | Web production build, single-file offline game and deployment |
+
+### Where things live
+
+| If you want to change… | Start here |
+| --- | --- |
+| The board or mobile experience | [Game state and gestures](app/page.jsx) · [Panels](app/panels.jsx) · [CSS](app/style.css) |
+| Built-in combinations | [Catalog](app/game.mjs) · [Product families](app/products.mjs) · [Crossovers](app/cross.mjs) |
+| Lookup speed and hint paths | [Index builder](build-index.mjs) · [Browser engine](app/engine.mjs) |
+| Shared recipes and error handling | [Craft route](app/api/craft/route.js) · [Cache and leases](app/api/craft/cache.mjs) · [Validation](app/api/craft/quality.mjs) |
+| Trophies and sharing | [Milestones](app/milestones.mjs) · [Proof verification](app/api/first/claim.mjs) · [Share cards](app/achievement.jsx) |
+| Storage and deployment | [Database schema](schema.sql) · [Environment template](.env.example) · [Deployment guide](DEPLOYMENT.md) |
 
 ## Run locally
 
-The repository includes a [self-contained HTML build](Merge%20Conflict.html). Download it and open it directly for offline play. The full app uses Node.js 22.10 or newer, Next.js and React. The trained browser assets are included, so the game runs without Python or a GPU.
+Use Node.js 24 and npm. The built-in game and every challenge work without credentials.
 
 ```bash
 git clone https://github.com/Ojasvvv/MergeConflict.git
@@ -48,110 +148,19 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Next.js. For a production build, use the following commands in the project root.
+Open [localhost:3000](http://localhost:3000). For shared recipes and trophies, follow the [Neon and Cerebras setup](DEPLOYMENT.md#environment-variables).
 
-```bash
-npm run build
-npm start -- -H 127.0.0.1 -p 3091
-```
+| Command | Result |
+| --- | --- |
+| `npm run build` | Regenerates the recipe index and builds the production web app |
+| `npm start` | Serves the production build |
+| `npm run offline` | Bundles the game, fonts and styles into [Merge Conflict.html](Merge%20Conflict.html) |
+| `npm run db:setup` | Creates tables and seeds milestones in a fresh database |
 
-The local production address is [127.0.0.1:3091](http://127.0.0.1:3091). Run `npm run offline` to regenerate the downloadable HTML after changing the game.
+The [developer handoff](HANDOFF.md) covers save compatibility, API contracts, concurrency, performance measurements and failure recovery. Bundled assets have [third-party notices](licenses/).
 
-## Enable online play
+---
 
-The web game automatically uses configured services. Players never have to select a model. In a fresh checkout, copy `.env.example` to `.env.local` and supply your own credentials. Keep that file private.
+Built by [Ojasv Kushwah](https://github.com/Ojasvvv). If you’ve managed to turn Coffee into a production incident, [send me the recipe](https://github.com/Ojasvvv/MergeConflict/issues/new) or [buy me the next coffee](https://www.buymeacoffee.com/ojasvv).
 
-| Variable | Purpose |
-|---|---|
-| `DATABASE_URL` | Neon PostgreSQL connection for shared results, limits and world firsts |
-| `CEREBRAS_API_KEY` | Primary server-side Cerebras credential for Qwen 3.8 27B |
-| `CEREBRAS_API_KEY_2` through `CEREBRAS_API_KEY_5` | Optional additional credentials for rotation and failover |
-| `DAILY_LIMIT` | Shared inference attempt budget, default 500 per UTC day |
-| `SITE_URL` | Your public HTTPS game URL. Update the example value for your deployment. |
-
-Run `npm run db:setup` once on a fresh database using the local environment file. Restart the app, then open [the local configuration endpoint](http://127.0.0.1:3091/api/first). It reports whether services are configured and which public link will appear in shares. Restart or redeploy after changing the environment. Rebuild the offline file if you change its public share address.
-
-| Configuration | What works |
-|---|---|
-| Standalone HTML or web app without credentials | Built-in recipes, local inference, challenges, personal progress, save import and export |
-| Web app with database | All of the above plus verified world firsts |
-| Web app with database and Cerebras credentials | All of the above plus automatic shared and generated recipes for unfamiliar pairs |
-
-The server rotates distinct keys and skips credentials on cooldown. A shared HTTP 429 pauses the pool according to Retry-After. [Cerebras documents organization-wide limits](https://inference-docs.cerebras.ai/support/rate-limits). Additional credentials do not multiply an organization’s allowance. A service failure leaves the board playable and offers a local answer when one is available.
-
-### Hosting and privacy
-
-Use a Next.js host that runs Node.js route handlers. Put secrets in its server environment. A static host can serve the offline game. Online shared recipes and awards require the two API routes. Check `/api/first` on your public domain after deployment, then test sharing from a phone. The configured project address is [mergeconflict.ojasv.tech](https://mergeconflict.ojasv.tech/).
-
-An unsolved online pair can send two item names to Cerebras. Accepted online results are shared across players. The server uses a hashed, minute-specific address bucket for rate limiting. Award verification sends the required recipe ancestry and an anonymous retry token. The winning token is stored as a hash. Your complete save stays in the browser.
-
-## How a recipe is made
-
-```text
-Two ingredients
-  ├─ Built-in rule or a saved result → show immediately
-  ├─ Previously loaded shared result → show immediately
-  └─ Unresolved pair in online free play
-       └─ Server cache → PostgreSQL lookup → Qwen if needed
-            ├─ Valid result → store atomically and return it
-            └─ Miss or failure → try the trained browser model
-```
-
-The offline version runs the local model directly for uncovered pairs. Challenges use fixed rules to keep their goals reproducible. A pair has the same key in either order. The browser can handle four different pending recipes, and the server coalesces duplicate requests. While one pair is mixing, keep dragging cards or searching.
-
-The game ships **5,273 packaged items**, **53,947 explicit recipes** and **42 challenges**. Family rules expand those rows to more than four million successful deterministic pairs in the [recorded audit](recipe-audit.json). The optional online generator uses Qwen with reasoning disabled, two short candidates and a strict validator. It can use a meme or a bit of slang when it fits both ingredients.
-
-### What runs on your device
-
-A small quantized classifier recognizes familiar patterns. The project also trained a 101.8-million-parameter retrieval network on 1,867,580 constructed clue examples and a smaller semantic model. Their compiled scores help the browser rank possible answers without downloading the training checkpoints.
-
-In one laptop Chromium run, 1,000 warm local predictions measured 0.1 ms median and 0.2 ms p95. Fresh network requests take much longer. See the [measurement notes](HANDOFF.md#measured-performance-and-diagnostics) for the workloads and limitations. The [training report](training/MODEL.md) explains why a high score on familiar pairs can coexist with weak answers on new relationships.
-
-## Test and contribute
-
-```bash
-npm test
-npm run offline
-npx playwright install chromium
-node playtest.mjs
-npm run build
-npm start -- -H 127.0.0.1 -p 3091
-```
-
-From a second terminal in the repository, run the browser suite against the production build.
-
-```bash
-TEST_URL=http://127.0.0.1:3091 npm run test:browser
-```
-
-The suite covers the mobile board, long discovery paths at 14 screen sizes, concurrent requests, failure recovery, the five-second award notification, sharing, persistence, dark mode and all challenges. It intercepts game services. For live experiments use a separate test database, since successful recipes and awards persist.
-
-| Command | What it checks |
-|---|---|
-| `npm run audit` | Recomputes the exhaustive deterministic recipe audit |
-| `node timing.mjs` | Measures offline startup and repeat merges in Chromium |
-| `node pool.test.mjs` | Simulates rotating credentials, failures, daily budgets and throttling |
-| `npm run test:model` | Checks compiled weights, coverage and local browser latency against a running app |
-| `npm run cerebras:check -- "Zombie Process" "Rubber Duck"` | Sends a real direct request. Uses provider quota and bypasses shared storage. |
-
-### Where to make changes
-
-| Area | Files |
-|---|---|
-| Board and interactions | [Page](app/page.jsx), [panels](app/panels.jsx), [styles](app/style.css) |
-| Game content | [Catalog](app/game.mjs), [product families](app/products.mjs), [compiled engine](app/engine.mjs) |
-| Local inference | [Classifier](app/pair-model.mjs), [ranker](app/topic-model.mjs), [associations](app/associations.mjs) |
-| Online recipes | [Craft API](app/api/craft/route.js), [Qwen transport](app/api/craft/cerebras.mjs), [validation](app/api/craft/quality.mjs) |
-| World firsts | [Claim verification](app/api/first/claim.mjs), [share artwork](app/achievement.jsx), [schema](schema.sql) |
-| Project history and operation | [Detailed handoff](HANDOFF.md), [training sources](training/SOURCES.md), [third-party notices](licenses/) |
-
-If you find a strange combination, include both ingredient names, the result, the game mode and a short explanation of what you expected. For layout issues, a screenshot and the viewport size help. Leave credentials and private saves out of reports.
-
-Built by [Ojasv Kushwah](https://github.com/Ojasvvv). If Merge Conflict made you laugh or cost you a productive afternoon, you can [buy me a coffee](https://www.buymeacoffee.com/ojasvv) to help cover inference costs.
-
-<details>
-<summary>Game design and language references</summary>
-
-Original jokes and recipes draw on contemporary usage documented by [Know Your Meme](https://trending.knowyourmeme.com/editorials/guides/what-does-larp-or-larping-mean-the-role-playing-terms-turned-slang-explained), [Teacher Tapp](https://teachertapp.com/articles/from-aura-farming-and-larping-to-dagestan-and-mewing-a-teachers-guide-to-this-years-slang/), [Quartz](https://qz.com/ai-slang-terms-explained), [GramBook](https://grambook.app/blog/2026-brainrot-dictionary/) and the [token leaderboard](https://tokenmaxxing.sh/).
-
-</details>
+**[Play Merge Conflict ↗](https://mergeconflict.ojasv.tech/)**

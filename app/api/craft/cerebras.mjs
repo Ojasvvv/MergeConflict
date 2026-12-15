@@ -3,7 +3,7 @@
 const endpoint = "https://api.cerebras.ai/v1/chat/completions";
 const unavailable = { error: "Cloud unavailable" };
 const cooling = {
-  error: "Cerebras is cooling down. Local recipes still work.",
+  error: "Cerebras is cooling down. Built-in recipes still work.",
 };
 
 function retryDelay(header) {

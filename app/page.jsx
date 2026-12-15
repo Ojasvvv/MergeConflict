@@ -60,8 +60,7 @@ import {
   challenges as routes,
 } from "./engine.mjs";
 import Pixel from "./pixels";
-import { extraCards } from "./associations.mjs";
-import { infer } from "./pair-model.mjs";
+import { extraCards } from "./extra-cards.mjs";
 import { upgradeSave } from "./upgrade-save.mjs";
 import { ChallengeList, RunBar, TrophyList } from "./panels.jsx";
 import { milestones, proof } from "./milestones.mjs";
@@ -1019,13 +1018,11 @@ export default function Home() {
     const card = onlinePlay && shared.current.get(k);
     if (card) return finishCraft(a, b, card.name, card, true);
     if (!onlinePlay || misses.current.get(k) > Date.now())
-      return finishCraft(a, b, infer(a.name, b.name));
+      return finishCraft(a, b, null);
     if (active.size >= 4) {
-      const local = infer(a.name, b.name);
-      if (local) return finishCraft(a, b, local);
       return message(
         "Four pairs are mixing",
-        "Try a local pair or wait a moment.",
+        "Try a built-in recipe or wait a moment.",
       );
     }
     const controller = new AbortController();
@@ -1068,15 +1065,9 @@ export default function Home() {
         misses.current.delete(misses.current.keys().next().value);
       misses.current.set(k, Date.now() + 30000);
     }
-    if (!reply.name) {
-      const fallback = infer(a.name, b.name);
-      if (reply.error && !["ingredient", "pending"].includes(reply.code)) {
-        setOutage({ pair: a.name + " + " + b.name, fallback });
-        if (!fallback) return;
-      }
-      if (fallback) {
-        return completeCraft.current(a, b, fallback, null, false);
-      }
+    if (reply.error && !["ingredient", "pending"].includes(reply.code)) {
+      setOutage({ pair: a.name + " + " + b.name });
+      return;
     }
     if (reply.name) setOutage(null);
     if (reply.error)
@@ -1760,12 +1751,7 @@ export default function Home() {
                 <X size={18} />
               </button>
               <strong>New recipes are temporarily unavailable</strong>
-              <p>
-                {outage.fallback
-                  ? "You discovered " + outage.fallback + "."
-                  : "Try " + outage.pair + " again later."}{" "}
-                You can keep playing.
-              </p>
+              <p>Try {outage.pair} again later. Built-in recipes still work.</p>
               <p>
                 I’m a solo student developer. If you’re enjoying the game,
                 consider buying me a coffee to help cover server costs.
