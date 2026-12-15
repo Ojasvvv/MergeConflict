@@ -222,7 +222,13 @@ export function TrophyList({ awards, icon, shareFirst, online, checked }) {
           onChange={(e) => find(e.target.value)}
         />
       </div>
-      <div className="trophyList" key={search}>
+      <div
+        className="trophyList"
+        role="region"
+        aria-label="Trophy list"
+        tabIndex={0}
+        key={search}
+      >
         {rows.length === 0 && <p>No trophies found.</p>}
         {rows.map(({ element: n, category }) => (
           <button

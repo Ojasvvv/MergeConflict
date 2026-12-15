@@ -1316,6 +1316,19 @@ a:focus-visible {
   padding: 20px 10px;
   color: #241e35;
 }
+@media (max-height: 900px) {
+  .awardTicket {
+    padding-block: 12px;
+    gap: 6px;
+  }
+  .awardTicket > svg {
+    width: 48px;
+    height: 48px;
+  }
+  .awardPanel .shareGrid {
+    margin-bottom: 10px;
+  }
+}
 .awardTicket b {
   font:
     700 28px "Space Grotesk Variable",
@@ -1489,6 +1502,7 @@ a:focus-visible {
   border-radius: 10px;
 }
 .runBar .endRun {
+  color: var(--ink);
   background: white;
   border: 1.7px solid;
   box-shadow: 0 2px;
@@ -1756,9 +1770,6 @@ a:focus-visible {
   .runBar + .layout aside {
     height: 26dvh;
     min-height: 142px;
-  }
-  .runBar + .layout .world {
-    top: 46%;
   }
   .runBar + .layout .help {
     top: 5px;
@@ -2218,11 +2229,8 @@ button {
     min-height: 43px;
     padding: 5px;
   }
-  .runBar + .layout .world {
-    top: 50%;
-  }
 }
-@media (min-width: 560px) and (max-width: 880px) and (max-height: 520px) {
+@media (min-width: 480px) and (max-width: 880px) and (max-height: 520px) {
   header {
     height: 49px;
   }
@@ -2818,7 +2826,7 @@ main.night {
   }
 }
 
-@media (min-width: 560px) and (max-width: 880px) and (max-height: 520px) {
+@media (min-width: 480px) and (max-width: 880px) and (max-height: 520px) {
   .layout aside > * {
     min-width: 0;
   }
@@ -2831,7 +2839,7 @@ main.night {
     min-height: 39px;
   }
 }
-@media (max-width: 559px) and (max-height: 580px) {
+@media (max-width: 479px) and (max-height: 580px) {
   header {
     height: 50px;
   }
@@ -2882,5 +2890,138 @@ main.night {
   }
   section:has(.toast) :is(.top, .tracking) {
     visibility: hidden;
+  }
+}
+
+@media (max-width: 319px),
+  (min-width: 480px) and (max-width: 530px) and (max-height: 520px) {
+  .layout .bar button {
+    width: 34px;
+  }
+  .layout .hint {
+    padding-inline: 7px;
+  }
+  .layout .hint svg {
+    display: none;
+  }
+  .layout .bottom {
+    left: 6px;
+    right: 6px;
+    gap: 3px;
+  }
+}
+@media (max-width: 479px) and (max-height: 430px) {
+  .layout aside,
+  .runBar + .layout aside {
+    min-height: 0;
+    height: 105px;
+    padding-block: 4px;
+    gap: 2px;
+    grid-template-rows: 40px minmax(0, 1fr);
+  }
+  .inventory {
+    padding-top: 3px;
+  }
+  .inventory .mini {
+    min-height: 38px;
+  }
+}
+@media (min-width: 881px) and (max-height: 440px) {
+  header {
+    height: 54px;
+  }
+  .layout .bottom {
+    bottom: 8px;
+  }
+  .layout .top {
+    display: none;
+  }
+}
+
+@media (max-width: 479px) and (max-height: 365px) {
+  .runBar + .layout aside {
+    height: 94px;
+    padding-block: 2px;
+  }
+}
+
+.tools .repo {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--contrast);
+  border: 1.6px solid var(--contrast);
+  border-radius: 11px;
+  box-shadow: 0 2px var(--ink);
+}
+.tools .repo:hover {
+  background: var(--hover);
+  color: var(--highlight);
+}
+@media (max-width: 1100px) {
+  .tools .repo {
+    width: 35px;
+    height: 35px;
+  }
+}
+@media (max-width: 880px) {
+  .tools .repo {
+    width: 40px;
+    height: 44px;
+    border: 0;
+    box-shadow: none;
+  }
+}
+@media (max-width: 389px) {
+  header .brand svg {
+    display: none;
+  }
+}
+@media (max-width: 429px) {
+  header .brand svg {
+    width: 26px;
+  }
+  header .brand {
+    gap: 5px;
+  }
+  header .tools button,
+  header nav button,
+  header .tools .repo {
+    width: 39px;
+  }
+  header .brand {
+    font-size: 18px;
+    letter-spacing: -1px;
+  }
+  header .tools,
+  header nav {
+    gap: 0;
+  }
+  header .tools .coffee {
+    margin: 0;
+  }
+}
+@media (max-width: 375px) {
+  header .tools .repo,
+  header .tools button,
+  header nav button {
+    width: 34px;
+  }
+  header .brand {
+    font-size: 16px;
+  }
+}
+@media (max-width: 319px) {
+  header .brand {
+    font-size: 14px;
+    letter-spacing: -0.7px;
+  }
+  header .tools .repo,
+  header .tools button,
+  header nav button,
+  header .tools .coffee {
+    width: 30px;
+    height: 32px;
   }
 }

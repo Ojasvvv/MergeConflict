@@ -18,7 +18,6 @@ import {
   Trophy,
   BookOpen,
   Volume2,
-  VolumeX,
   Settings,
   Search,
   Undo2,
@@ -61,7 +60,7 @@ import {
 } from "./engine.mjs";
 import Pixel from "./pixels";
 import { extraCards } from "./extra-cards.mjs";
-import { upgradeSave } from "./upgrade-save.mjs";
+import { parseSave, upgradeSave } from "./upgrade-save.mjs";
 import { ChallengeList, RunBar, TrophyList } from "./panels.jsx";
 import { milestones, proof } from "./milestones.mjs";
 import { FirstNotice, ShareAward } from "./achievement.jsx";
@@ -621,7 +620,8 @@ export default function Home() {
       latest.current.checked?.includes(name)
     )
       return;
-    pending.current.add(name);
+    const claims = pending.current;
+    claims.add(name);
     try {
       // An anonymous retry token stays in this browser. Never send our save.
       const tokenKey = "mc-first:" + name;
@@ -632,6 +632,7 @@ export default function Home() {
         ).join("");
         await set(tokenKey, token);
       }
+      if (claims !== pending.current) return;
       const r = await fetch("/api/first", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -641,7 +642,11 @@ export default function Home() {
       if (!r.ok) return;
       const result = await r.json();
       const d = latest.current;
-      if (d.checked?.includes(name) || typeof result?.winner !== "boolean")
+      if (
+        claims !== pending.current ||
+        d.checked?.includes(name) ||
+        typeof result?.winner !== "boolean"
+      )
         return;
       if (
         result.winner &&
@@ -662,7 +667,7 @@ export default function Home() {
     } catch {
       /* No unverified wins. A repeat craft can retry the same claim. */
     } finally {
-      pending.current.delete(name);
+      claims.delete(name);
     }
   }
   function pin(n) {
@@ -696,6 +701,12 @@ export default function Home() {
   useEffect(() => {
     get("mc1")
       .then((d) => {
+        // An immediate reload can interrupt the last IndexedDB write.
+        try {
+          const sound = sessionStorage.getItem("mc-sound");
+          if (sound !== null)
+            d = { ...(d || latest.current), sound: sound === "true" };
+        } catch {}
         if (d) {
           try {
             const exited = sessionStorage.getItem("mc-exit");
@@ -767,6 +778,11 @@ export default function Home() {
       lastSaved.current = data;
       set("mc1", { ...data, viewport: view, lastFreeView: freeView.current })
         .then(() => {
+          if (data === latest.current) {
+            try {
+              sessionStorage.removeItem("mc-sound");
+            } catch {}
+          }
           if (exitPending.current && data === latest.current) {
             try {
               sessionStorage.removeItem("mc-exit");
@@ -790,50 +806,68 @@ export default function Home() {
     update({ ...data, [run ? "run" : "game"]: { ...g, tiles } });
     touched(false);
   }
+  // Reserve the actual toolbar height, including the compact landscape bar.
+  function playArea() {
+    const el = board.current;
+    const bottom = el.querySelector(".bottom").offsetTop - 7;
+    const rank = el.querySelector(".top");
+    const top = rank.offsetHeight ? rank.offsetTop + rank.offsetHeight + 6 : 6;
+    return {
+      width: el.clientWidth,
+      height: Math.max(1, bottom - top),
+      offset: (top + bottom - el.clientHeight) / 2,
+    };
+  }
   function center() {
-    const { clientWidth: w, clientHeight: h } = board.current;
+    const { width, height, offset } = playArea();
     const z = Math.min(
-      w < 570 ? 0.82 : 1,
-      (w - 16) / 459,
-      Math.max(0.45, (h - 132) / 296),
+      width < 570 ? 0.82 : 1,
+      (width - 16) / 480,
+      height / 300,
     );
-    move({ x: 0, y: 0, z });
+    move({ x: 0, y: offset, z });
   }
   useEffect(() => {
     if (!ready) return;
-    let width = board.current.clientWidth;
+    const el = board.current;
+    let width = el.clientWidth,
+      height = el.clientHeight;
     const resize = new ResizeObserver(() => {
-      const next = board.current.clientWidth;
-      if (Math.abs(width - next) > 60) {
-        onResize.current();
-      }
-      width = next;
+      if (width === el.clientWidth && height === el.clientHeight) return;
+      width = el.clientWidth;
+      height = el.clientHeight;
+      if (run) freeView.current = undefined;
+      onResize.current();
     });
-    resize.observe(board.current);
+    resize.observe(el);
     return () => resize.disconnect();
-  }, [ready]);
+  }, [ready, !!run]);
   const onResize = useRef();
   useLayoutEffect(() => {
     onResize.current = virgin ? center : fit;
   });
   function fit() {
-    let ts = g.tiles;
+    const ts = g.tiles;
     if (!ts.length) return center();
+    const { width, height, offset } = playArea();
     const xs = ts.map((t) => t.x),
       ys = ts.map((t) => t.y),
       a = Math.min(...xs),
       b = Math.max(...xs),
       c = Math.min(...ys),
       d = Math.max(...ys),
-      s = Math.min(
-        1,
-        (board.current.clientWidth - 24) / (b - a + cardWidth(ts)),
-        (board.current.clientHeight - 155) / (d - c + 78),
+      s = Math.max(
+        0.05,
+        Math.min(
+          1,
+          (width - 24) / (b - a + cardWidth(ts)),
+          height / (d - c + 78),
+        ),
       );
     move({
-      z: Math.max(0.05, s),
+      z: s,
       x: (-(a + b) * s) / 2,
-      y: (-(c + d) * s) / 2,
+      y: offset - ((c + d) * s) / 2,
     });
   }
   function zoom(n) {
@@ -883,21 +917,14 @@ export default function Home() {
   }
   function tidy() {
     if (!g.tiles.length) return;
-    const w = board.current.clientWidth,
-      h = board.current.clientHeight;
+    const { width: w, height: h, offset } = playArea();
     const cols = Math.max(
       1,
-      Math.round(
-        Math.sqrt(((g.tiles.length * w) / Math.max(120, h - 150)) * 0.42),
-      ),
+      Math.round(Math.sqrt(((g.tiles.length * w) / Math.max(120, h)) * 0.42)),
     );
     const rows = Math.ceil(g.tiles.length / cols);
     const spacing = Math.max(250, cardWidth(g.tiles) + 16);
-    const z = Math.min(
-      1,
-      (w - 22) / (cols * spacing),
-      (h - 155) / (rows * 116),
-    );
+    const z = Math.min(1, (w - 22) / (cols * spacing), h / (rows * 116));
     edit(
       g.tiles.map((t, i) =>
         tile(
@@ -910,15 +937,14 @@ export default function Home() {
         ),
       ),
     );
-    move({ x: 0, y: 0, z: Math.max(0.05, z) });
+    move({ x: 0, y: offset, z: Math.max(0.05, z) });
     select(null);
   }
   function spot(name) {
-    const radius = Math.max(112, cardWidth([{ name }]) / 2);
-    const w = board.current.clientWidth,
-      h = board.current.clientHeight;
+    const radius = Math.min(180, 52 + name.length * 6);
+    const { width: w, height: h, offset } = playArea();
     const dx = Math.max(0, w / 2 - radius * z - 6),
-      dy = Math.max(0, h / 2 - 109);
+      dy = Math.max(0, h / 2 - 43 * z);
     // Try the middle first, then the widest available gaps. Use measured
     // card widths so a long title doesn't cover both neighbors.
     const occupied = Array.from(
@@ -944,7 +970,7 @@ export default function Home() {
       dy * 0.25,
     ]) {
       for (const x of [0, -dx, dx, -dx / 2, dx / 2]) {
-        const point = { x: (x - view.x) / z, y: (y - view.y) / z };
+        const point = { x: (x - view.x) / z, y: (offset + y - view.y) / z };
         let room = Infinity;
         for (const t of occupied) {
           room = Math.min(
@@ -966,28 +992,23 @@ export default function Home() {
     return best;
   }
   function tap(t) {
-    // On narrow boards, reuse visible results created by inventory taps.
-    // Moving or arranging a card gives it a new id and clears this marker.
-    if (!t.id && innerWidth <= 880 && (!choice || choice.quick)) {
-      const { clientWidth: w, clientHeight: h } = board.current;
-      const found = g.tiles.find(
-        (card) =>
-          card.quick &&
-          card.name === t.name &&
-          card.id !== choice?.id &&
-          Math.abs(card.x * z + view.x) <= w / 2 - 62 &&
-          Math.abs(card.y * z + view.y) <= h / 2 - 82 &&
-          !jobs.some((j) => j.a.id === card.id || j.b.id === card.id),
-      );
-      if (found) t = found;
+    if (choice && !t.id && choice.name === t.name) {
+      // Repeating an inventory pick places another copy. Leave both available
+      // for a deliberate board merge, including on touch screens.
+      const { x, y } = spot(t.name);
+      edit([...g.tiles, tile(t.name, x, y)]);
+      select(null);
+      if (data.sound) tileSound(false);
+      return;
     }
     if (choice) {
+      if (choice.id === t.id) return select(null);
       craft(choice, t);
       return;
     }
     if (!t.id) {
       const p = spot(t.name);
-      t = { ...tile(t.name, p.x, p.y), quick: true };
+      t = tile(t.name, p.x, p.y);
       if (data.sound) tileSound(false);
       edit([...g.tiles, t]);
     }
@@ -1134,7 +1155,6 @@ export default function Home() {
       (clamp(pos.x * z + view.x, dx) - view.x) / z,
       (clamp(pos.y * z + view.y, dy) - view.y) / z,
     );
-    if (a.quick && (!b.id || b.quick)) result.quick = true;
     // A later tap, drag or merge may already have used an ingredient.
     // Preserve that action and award the discovery in the inventory only.
     const onBoard =
@@ -1198,7 +1218,8 @@ export default function Home() {
         wins: won ? [...new Set([...d.wins, c])] : d.wins,
       });
       past.current = [];
-      move(freeView.current || { x: 0, y: 0, z: 1 });
+      if (freeView.current) move(freeView.current);
+      else refit.current = true;
       message(
         won ? "🏆 Challenge cleared!" : "Out of moves",
         won
@@ -1283,7 +1304,12 @@ export default function Home() {
     const target = hit(e, s);
     if (target) return craft(s.t, target);
     let r = board.current.getBoundingClientRect();
-    if (e.clientX > r.right || e.clientY > r.bottom || e.clientY < r.top) {
+    if (
+      e.clientX < r.left ||
+      e.clientX > r.right ||
+      e.clientY > r.bottom ||
+      e.clientY < r.top
+    ) {
       if (s.t.id) edit(g.tiles.filter((t) => t.id !== s.t.id));
       return;
     }
@@ -1363,6 +1389,14 @@ export default function Home() {
       for (const tile of start.tiles) tile.y *= 0.56;
     return { ...start, goal, limit: routes[goal].length + 3 };
   }
+  // A new challenge adds a header. Fit after it takes up space.
+  const refit = useRef(false);
+  useLayoutEffect(() => {
+    if (refit.current) {
+      refit.current = false;
+      fit();
+    }
+  }, [g]);
   function challenge(goal) {
     cancelCrafts();
     past.current = [];
@@ -1371,8 +1405,9 @@ export default function Home() {
     starred(false);
     if (goal) {
       if (!run) freeView.current = view;
-      center();
-    } else move(freeView.current || { x: 0, y: 0, z: 1 });
+      refit.current = true;
+    } else if (freeView.current) move(freeView.current);
+    else refit.current = true;
     show("");
     touched(false);
     update({
@@ -1388,38 +1423,30 @@ export default function Home() {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   async function loadSave(e) {
+    const input = e.target;
+    const selected = input.files[0];
+    if (!selected) return;
     try {
-      const v = JSON.parse(await e.target.files[0].text());
-      if (
-        !Array.isArray(v.wins) ||
-        !v.extra ||
-        !v.game ||
-        (v.run && !goals.includes(v.run.goal))
-      )
-        throw Error();
-      for (const o of [v.game, v.run].filter(Boolean))
-        if (
-          !o.items.every((n) => typeof n === "string") ||
-          !o.tiles.every(
-            (t) => o.items.includes(t.name) && Number.isFinite(t.x + t.y),
-          ) ||
-          !o.history.every((h) => typeof h.k === "string") ||
-          !Array.isArray(o.first)
-        )
-          throw Error();
+      const v = parseSave(await selected.text(), routes);
       if (confirm("Replace this browser’s progress with this save?")) {
         cancelCrafts();
         misses.current.clear();
-        update(upgradeSave(v));
+        pending.current = new Set();
+        queueAwards([]);
+        freeView.current = undefined;
+        tip(null);
+        starred(false);
+        refit.current = true;
+        update(v);
         past.current = [];
-        center();
         show("");
         touched(false);
       }
     } catch {
-      message("Invalid save file");
+      show("");
+      message("Invalid save file", "Your progress is unchanged.");
     }
-    e.target.value = "";
+    input.value = "";
   }
   function trace(n, seen = new Set()) {
     let h = g.history.find((x) => x.c === n);
@@ -1541,16 +1568,24 @@ export default function Home() {
           >
             {data.dark ? <Sun /> : <Moon />}
           </button>
-          <button
-            className="desktopOnly"
-            title={data.sound ? "Mute" : "Unmute"}
-            onClick={() => {
-              if (!data.sound) beep(true);
-              update({ ...data, sound: !data.sound });
-            }}
+          <a
+            className="repo"
+            aria-label="View Merge Conflict on GitHub"
+            title="View on GitHub"
+            href="https://github.com/Ojasvvv/MergeConflict"
+            target="_blank"
+            rel="noopener noreferrer"
           >
-            {data.sound ? <Volume2 /> : <VolumeX />}
-          </button>
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+            </svg>
+          </a>
           <button title="Settings" onClick={() => show("Settings")}>
             <Settings />
           </button>
@@ -2187,6 +2222,9 @@ export default function Home() {
                     label="Sound effects"
                     enabled={data.sound}
                     toggle={() => {
+                      try {
+                        sessionStorage.setItem("mc-sound", String(!data.sound));
+                      } catch {}
                       if (!data.sound) beep(true);
                       update({ ...data, sound: !data.sound });
                     }}
@@ -2235,8 +2273,9 @@ export default function Home() {
             {modal === "How to play" && (
               <>
                 <p>
-                  Drag two cards together, or tap two elements in a row. Try the
-                  same element twice. Your collection never runs out.
+                  Tap two different ingredients to combine them. Tap the same
+                  inventory item twice to place two copies. Tap both cards on
+                  the board or drag one onto the other to merge them.
                 </p>
                 <p>
                   Drag empty space to pan. Scroll to zoom. Drop a card back in

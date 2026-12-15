@@ -1,3 +1,4 @@
+import { readGameRequest } from "../json.mjs";
 import { hasCerebras } from "../craft/providers.mjs";
 import { neon } from "@neondatabase/serverless";
 import { milestones } from "../../milestones.mjs";
@@ -38,19 +39,11 @@ export async function GET(request) {
 export async function POST(request) {
   if (!process.env.DATABASE_URL)
     return Response.json({ disabled: true }, { status: 503 });
-  if (!request.headers.get("content-type")?.startsWith("application/json"))
-    return new Response(null, { status: 415 });
-  let payload;
-  try {
-    const raw = await request.text();
-    if (raw.length > 50000) return new Response(null, { status: 413 });
-    payload = JSON.parse(raw);
-  } catch {
-    return new Response(null, { status: 400 });
-  }
+  const payload = await readGameRequest(request, 50000);
+  if (payload instanceof Response) return payload;
   try {
     const db = neon(process.env.DATABASE_URL);
-    const result = await claim(payload ?? {}, (text, values) =>
+    const result = await claim(payload, (text, values) =>
       db.query(text, values),
     );
     return result

@@ -8,7 +8,7 @@
   <a href="DEPLOYMENT.md">Deploy</a>
 </p>
 
-Start with **Electricity, Logic, Human and Time**. Drag two cards together or tap them in your inventory. Every discovery becomes an ingredient. You can even combine a card with itself, which is how three merges turn Time into a career change.
+Start with **Electricity, Logic, Human and Time**. Drag two cards together or tap two different ingredients in your inventory. Tap **Human** twice in the inventory to place two copies. Tap those two cards on the board to make **Team**.
 
 [![Gameplay recording showing Time plus Time becoming Deadline, two Deadlines becoming Burnout, and two Burnouts becoming Goat Farmer.](docs/images/three-merges.gif)](https://mergeconflict.ojasv.tech/)
 
@@ -102,6 +102,8 @@ Provider errors remain retryable. The [transport](app/api/craft/cerebras.mjs) ro
 
 The winner sees a five-second notice and can reopen the award in **Discoveries → World firsts**. Everyone else keeps the discovery and can use it in their next merge. “Already claimed” appears only in the trophy list.
 
+**Share** sends the story PNG and caption to the device share sheet. Choose X, Gmail, Instagram or another app there. On browsers without file sharing, attach the downloaded PNG to the draft manually.
+
 ### How the server picks a winner
 
 | Step | Invariant |
@@ -158,6 +160,8 @@ For an unfamiliar pair, inspect both the HTTP status and JSON body. A settled mi
 
 Challenges have a separate board, inventory and move budget. Finish or leave a run to restore free play. Open any discovery to copy its actual recipe chain.
 
+The GitHub icon opens this repository. Toggle sound in **Settings → Sound effects**.
+
 **Settings → Export save** moves progress between devices or between the website and the standalone file. The anonymous trophy retry tokens stay in the original browser. A save can display awards but cannot transfer ownership of a server claim.
 
 <details>
@@ -187,7 +191,7 @@ Challenges have a separate board, inventory and move budget. Finish or leave a r
 | `npm run offline` | Regenerate the index and bundle the single-file HTML release |
 | `npm run db:setup` | Create the five tables and seed 180 milestones on a fresh database |
 
-**Release checks** covered all 53,947 explicit recipes, 42 challenges in both builds, 14 viewport sizes and four competing claims per built-in milestone. Two isolated browser profiles also verified the online discovery flow, trophy persistence and story export. The browser checks used intercepted services and a disposable database.
+**Release checks** covered all 53,947 explicit recipes, 42 challenges in both builds, 54 viewport sizes in Chromium, Firefox and WebKit and four competing claims per built-in milestone. Two isolated browser profiles also verified the online discovery flow, trophy persistence and story export. The browser checks used intercepted services and a disposable database.
 
 [Deployment guide](DEPLOYMENT.md) · [Engineering handoff](HANDOFF.md) · [Third-party notices](licenses/) · [Report an issue](https://github.com/Ojasvvv/MergeConflict/issues/new)
 

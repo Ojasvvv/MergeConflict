@@ -115,26 +115,30 @@ export function ShareAward({ name, emoji = "🏆", earnedAt, site }) {
     a.download = file.name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    status("Story card saved. You can upload it to Instagram.");
+    status("Story card saved. Attach the PNG to your post or message.");
   }
-  async function share(image = false) {
+  const canShareImage =
+    file &&
+    typeof navigator.share === "function" &&
+    navigator.canShare?.({ files: [file], text: message });
+  async function share(event) {
+    if (!file) {
+      event.preventDefault();
+      return;
+    }
+    if (!canShareImage) {
+      // Keep the link's text draft. Web composers cannot attach a local file.
+      download();
+      return;
+    }
+    event.preventDefault();
     try {
-      if (image && !navigator.canShare?.({ files: [file] })) {
-        download();
-        return;
-      }
-      await navigator.share(
-        image
-          ? { files: [file], text: message }
-          : {
-              title,
-              text: site ? title + "\nTry this game here →" : title,
-              ...(site ? { url: site } : {}),
-            },
-      );
+      await navigator.share({ files: [file], text: message });
     } catch (e) {
       if (e.name !== "AbortError")
-        status("Sharing didn't open. Use Copy or download the story card.");
+        status(
+          "Sharing didn't open. Save the story card and attach it manually.",
+        );
     }
   }
   async function copy() {
@@ -161,6 +165,8 @@ export function ShareAward({ name, emoji = "🏆", earnedAt, site }) {
       <p className="sharePreview">{message}</p>
       <div className="shareGrid">
         <a
+          onClick={share}
+          aria-disabled={!file}
           target="_blank"
           rel="noopener noreferrer"
           href={"https://twitter.com/intent/tweet?text=" + esc(message)}
@@ -169,6 +175,8 @@ export function ShareAward({ name, emoji = "🏆", earnedAt, site }) {
           Post on X
         </a>
         <a
+          onClick={share}
+          aria-disabled={!file}
           target="_blank"
           rel="noopener noreferrer"
           href={
@@ -181,7 +189,7 @@ export function ShareAward({ name, emoji = "🏆", earnedAt, site }) {
           <Mail size={17} />
           Gmail
         </a>
-        <button disabled={!file} onClick={() => share(true)}>
+        <button disabled={!file} onClick={share}>
           <Camera size={17} />
           Instagram
         </button>
@@ -193,13 +201,17 @@ export function ShareAward({ name, emoji = "🏆", earnedAt, site }) {
           <Download size={17} />
           Story card
         </button>
-        {typeof navigator.share === "function" ? (
-          <button onClick={() => share()}>
+        {canShareImage ? (
+          <button disabled={!file} onClick={share}>
             <Share2 size={17} />
             More apps
           </button>
         ) : (
-          <a href={"mailto:?subject=" + esc(title) + "&body=" + esc(message)}>
+          <a
+            onClick={share}
+            aria-disabled={!file}
+            href={"mailto:?subject=" + esc(title) + "&body=" + esc(message)}
+          >
             <Mail size={17} />
             Email
           </a>
@@ -207,9 +219,11 @@ export function ShareAward({ name, emoji = "🏆", earnedAt, site }) {
       </div>
       <small role="status">
         {note ||
-          (site
-            ? "Choose an app or save the image to share later."
-            : "Your text and image are ready to share without a public game link.")}
+          (!file
+            ? "Preparing your image…"
+            : canShareImage
+              ? "Choose the app in your share sheet to send the image and text."
+              : "Attach the downloaded PNG to your draft or upload it to Instagram.")}
       </small>
     </div>
   );

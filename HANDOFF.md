@@ -19,7 +19,7 @@ Merge Conflict is a developer-themed combination game. The player starts with El
 
 **Current release.** Cerebras is the only cloud generator. The configured web app uses it automatically for unsolved pairs. The provider picker and cloud toggle are gone. The server accepts five optional key slots for rotation and failover. Old saves lose the provider and cloud switches on load or import. Discoveries, pins and local trophies survive. Previously generated database records were cleared for launch at the owner’s request. A local save is independent of that reset.
 
-**What changed visibly.** A coffee icon lives in the header. Settings contains theme, sound, discovery sparks, save transfer and help. The long discovery path is numbered, with a fixed title and copy button around a scrollable list. Dark cards carry their original ingredient color in the type and border. A dismissible notice explains provider outages and offers a voluntary coffee link. Copy, drafts, supported device shares and portrait artwork promote the configured game URL.
+**What changed visibly.** The header links to GitHub and the coffee page. Sound effects are controlled only in Settings. Settings contains theme, sound, discovery sparks, save transfer and help. The long discovery path is numbered, with a fixed title and copy button around a scrollable list. Dark cards carry their original ingredient color in the type and border. A dismissible notice explains provider outages and offers a voluntary coffee link. Copy, drafts, supported device shares and portrait artwork promote the configured game URL.
 
 **Next useful work.** Confirm the public host serves the application. Measure uncached cloud latency using the new Server-Timing fields and compare independently rated outputs for unfamiliar pairs. Test a real phone. Avoid tuning individual pairs as the main quality strategy.
 
@@ -211,7 +211,7 @@ In `app/engine.mjs` the numeric lookup key is `min(i,j) × catalogSize + max(i,j
 
 - On phones, the gear opens Settings, the trophy opens Challenges and the book opens Discoveries. The overflow menu holds zoom and clear. Keep undo, hints, arrange and fit easy to reach. There is no recent discoveries panel on the main screen.
 - Labels use the available width before wrapping. The board and inventory both kept “Reminder App Invoice” on one line without overflow at a 375 px viewport. Item descriptions have been removed from gameplay, new saves and recipe responses.
-- The board memoizes cards, draws pixel art with one path per color and batches redundant viewport saves. Inventory taps can reuse a visible result from a previous tap. Dragging moves a card independently.
+- The board memoizes cards, draws pixel art with one path per color and batches redundant viewport saves. Repeated inventory taps place separate copies. Dragging moves a card independently.
 - IndexedDB through `idb-keyval` stores the save under `mc1` and anonymous award retry tokens under `mc-first:<name>`. A session marker `mc-exit` protects free play when a player exits a challenge and reloads immediately.
 - World firsts are independent of provider availability. The web app sends an eligible title, anonymous token and recipe ancestry to `POST /api/first`. The server replays the path and records a single winner per eligible item in `mc_world_firsts`. A retry with the same token can recover a win. `GET /api/first?claimed` lists all claimed titles. The trophy panel requests only the built-in standings via `GET /api/first?claimed=milestones` and adds online titles from the player’s checked results and wins. Each database has its own race. The offline file cannot submit claims.
 - A world-first notice takes priority and dismisses after five visible seconds. Reopen a win from Discoveries → World firsts. Sharing supports text, drafts and a portrait PNG. Device support determines whether the image opens a share sheet or downloads. A reachable public HTTPS `SITE_URL` adds the link. The offline build reads the public address during bundling. The web app uses the configured URL and falls back to a valid public HTTPS origin. Setting a URL does not deploy the app.
@@ -227,7 +227,7 @@ In `app/engine.mjs` the numeric lookup key is `min(i,j) × catalogSize + max(i,j
 | `data.game` | Durable free-play state | Remains available underneath a challenge |
 | `data.run` | Optional challenge state with `goal` and `limit` | When present, `g = run || data.game` selects the run for board actions |
 | `items` | Ordered list of unlocked names | Unique names determine progress. Removing a tile leaves the name available. |
-| `tiles` | Instances with `id`, `name`, `x`, `y` and optional `quick` | Several instances can share a name. Compare IDs when deciding whether a pending merge still owns a tile. |
+| `tiles` | Instances with `id`, `name`, `x`, `y` | Several instances can share a name. Compare IDs when deciding whether a pending merge still owns a tile. |
 | `history` | Array of `{k,c}` entries | One recorded outcome per distinct pair. Different pairs may produce the same name. This supports traces and award ancestry. |
 | `count`, `chain`, `best` | Successful merges, current discovery streak and best streak | Repeat merges count. The chain counts new discoveries. |
 | `first` | Legacy array in fresh game/run objects | The import validator still expects this array. Award ownership uses separate fields. |
@@ -290,7 +290,7 @@ Immediate failures offer a deterministic next move if one exists. A provider err
 
 - Pointer down captures the pointer ID. A movement under six CSS pixels is treated as a tap until the threshold is crossed. The first real move clears the selection. Empty-board motion pans. Tile motion draws a drag preview and uses `elementsFromPoint` to find an eligible target.
 - Releasing on a card requests a craft. Releasing on open board space converts screen coordinates to world coordinates using the camera translation and zoom. A repositioned tile gets a new ID. Pointer cancellation clears drag state. Removing a tile from the board leaves the inventory intact.
-- On screens up to 880 px wide, a tap on an inventory item can reuse a visible `quick` result created by earlier taps. It excludes the selected instance and tiles involved in active jobs. Dragging or arranging gives a tile a new identity. This is why the same inventory tap can behave differently after moving a card.
+- Two taps on the same inventory entry place two distinct tiles and clear the selection. Tap both board tiles to combine them. Tapping one board tile twice deselects it. Two different inventory entries can still merge directly.
 - Manual zoom clamps to 0.25–2.0. Fit can go down to 0.05 to show a large spread. The hint and arrange calculations estimate card width between 185 and 360 world units. Check both the measured label and the placement calculation if labels appear correct but neighbors overlap.
 - Inventory search is case-insensitive substring matching. Sort cycles through Recent, A–Z and Oldest. A Recent sort is still supported. The old main-screen recent-discoveries panel has been removed. Longer lists are exposed in increments of 80.
 - Desktop shortcuts include `/` for search and Ctrl/Cmd+Z for board undo outside a dialog or input. Escape dismisses menus, hints, messages, details and selection. Right-clicking a card opens its details. Mobile actions have visible controls.
@@ -326,7 +326,7 @@ All public game endpoints are same-origin Next.js route handlers. The browser ne
 
 ### Craft payloads and response interpretation
 
-The following request is the complete payload sent by the current browser. The server checks raw length before JSON parsing. Inputs must be nonblank strings of at most 42 JavaScript string units, without vertical bars, angle brackets, control characters or Unicode format controls. Use exact canonical titles. The server rejects generation overrides.
+The following request is the complete payload sent by the current browser. Both POST routes require application/json, reject cross-site browser requests and limit the request while reading it. Inputs must be nonblank strings of at most 42 JavaScript string units, without vertical bars, angle brackets, control characters or Unicode format controls. Use exact canonical titles. The server rejects generation overrides.
 
 ```json
 {"a":"Electricity","b":"Human"}
@@ -338,8 +338,8 @@ The following request is the complete payload sent by the current browser. The s
 | `{"name":"Git Blame","emoji":"🔎","settled":true}` | Illustrative shared success. The stored emoji may differ. | Apply the discovery, store only the name and emoji for this pair. |
 | `{"settled":true}` | No accepted suggestion after validation and recovery | Offer a hint and suppress the same request for 30 seconds. |
 | `{"error":"Cloud unavailable"}` | Operational failure | Display the affected pair and let the player retry. |
-| HTTP 400 with `{}` | Oversized body over 450 string units, invalid inputs or a disallowed selection | Check the client payload and refresh outdated tabs. |
-| HTTP 200 with an error after malformed JSON | The craft route catches parse failures in its broad error handler | Inspect the client request shape. This differs from the award endpoint’s malformed JSON status. |
+| HTTP 400 with `{}` | Invalid inputs or a disallowed selection | Check the client payload and refresh outdated tabs. |
+| HTTP 400, 403, 413 or 415 | Invalid JSON object, cross-site browser request, body above 450 string units or unsupported media type | Send a same-origin JSON object with the two titles. |
 
 The craft route checks packaged answers even without a cloud connection. An unresolved pair on an unconfigured route returns a configuration error. Unknown titles outside the canonical catalog require corresponding entries in `mc_elements` before the server will generate a recipe. A locally imported card from another database can fail this check.
 
@@ -504,6 +504,7 @@ The server hashes the token with SHA-256. The primary key permits one winner per
 | HTTP 200, `winner:true` with name and UTC earned time | A new or recovered receipt for this token |
 | HTTP 200, `winner:false` | Another token owns the award |
 | HTTP 400 | Malformed JSON or rejected ancestry |
+| HTTP 403 | Cross-site browser request |
 | HTTP 413 | Raw request length over 50,000 string units |
 | HTTP 415 | Missing or incompatible JSON content type |
 | HTTP 503 | Database unavailable, disabled or unsuccessful confirmation |
@@ -514,7 +515,7 @@ This is an anonymous casual competition. A valid replay establishes a possible p
 
 `publicSite` in `app/public-site.mjs` trims the configured address, supplies HTTPS if no scheme is supplied and rejects non-HTTPS URLs, credentials, search parameters, fragments, localhost-style domains and common local/private IPv4 ranges. A dotted host is required. A syntactically accepted URL still needs a reachable deployed game. Verify the exact URL on another connection.
 
-`ShareAward` waits for fonts, draws a 1080 × 1920 canvas and prepares a PNG. The image action can be disabled while rendering. Text and image are separate. The copy button uses the clipboard API with a manual-copy fallback. X and Gmail actions construct draft links. Device sharing depends on `navigator.share` and file support. A device that cannot share files downloads the story image. Cancelling the system share dialog is handled quietly. The image contains a visual URL when configured. An interactive Instagram link needs a link sticker.
+`ShareAward` waits for fonts and draws a 1080 × 1920 PNG. When the device supports sharing files and text together, all share destinations open the system picker with both. The player picks the app there. Otherwise, X and email open a text draft and download the PNG for manual attachment. Instagram downloads the PNG. Copy text and Story card also work independently. Cancelling the picker is silent.
 
 If the player says the URL is set but sharing fails, first inspect the `site` field of the local configuration response. Then check that the award belongs to the current save, the browser is on the intended deployment, the server was restarted after the change and a user gesture triggered sharing. Test Copy and Download independently before diagnosing operating-system share support.
 
@@ -560,7 +561,7 @@ The following table preserves a previous direct Cerebras trial before the new sh
 |---|---|---|
 | Offline startup | 114.3 ms median over seven loads | First board tile in laptop Chromium at 390 × 844 |
 | Electricity + Human | 1.75 ms median and 8.2 ms p95 over 84 merges | Scripted second click to board mutation |
-| Standalone HTML | 1,698,911 bytes | Includes the favicon, styles, fonts and game index |
+| Standalone HTML | 1,702,821 bytes | Includes the favicon, styles, fonts and game index |
 | Logic + Runtime Error in a fresh connected browser | Segfault in 1,976 ms, reverse POST 5.4 ms | One real web request, verified in inventory and database snapshot |
 | Blame + Human | Human Error in 1,809 ms, reverse POST 8 ms | One real request from a local Node client |
 | Chatbot + Lie | Hallucination in 861 ms, reverse POST 5 ms | One real request from a local Node client |
@@ -580,7 +581,7 @@ In both examples the generation stage was largest. The combined database stages 
 
 ### Release evidence
 
-The production and standalone builds passed the 42 challenge routes on 15 December 2026. The browser checks covered 14 viewport sizes, a 19-step discovery, save persistence, reversed pairs, concurrent requests, an outage with successful retry, sound controls, the five-second award notice and share artwork. A disposable PostgreSQL instance verified race behavior for all 180 milestones with four competing tokens each. Provider calls and award submissions were intercepted in browser checks. Two profiles exercised a generated result, trophy-list status, persistence and story artwork against a disposable database. Chained recipes, expired entries, a second pair returning the same title and concurrent claims were also checked.
+The production and standalone builds passed the 42 challenge routes on 15 December 2026. The browser checks covered 54 viewport sizes in Chromium, Firefox and WebKit, a 19-step discovery, save persistence, reversed pairs, concurrent requests, an outage with successful retry, sound controls, the five-second award notice and share artwork. A disposable PostgreSQL instance verified race behavior for all 180 milestones with four competing tokens each. Provider calls and award submissions were intercepted in browser checks. Two profiles exercised a generated result, trophy-list status, persistence and story artwork against a disposable database. Chained recipes, expired entries, a second pair returning the same title and concurrent claims were also checked.
 
 A previous live browser session confirmed an uncached request, reversed cache reuse and persistence through the shared snapshot before the launch reset. The current pass made no new production discoveries.
 

@@ -1,3 +1,4 @@
+import { readGameRequest } from "../json.mjs";
 import { hasCerebras, keysFrom } from "./providers.mjs";
 import { acquire, makeCache, commitRecipe } from "./cache.mjs";
 import { cerebrasGenerate as generate } from "./cerebras.mjs";
@@ -42,10 +43,10 @@ export async function GET() {
   }
 }
 export async function POST(req) {
+  const payload = await readGameRequest(req, 450);
+  if (payload instanceof Response) return payload;
   try {
-    const raw = await req.text();
-    if (raw.length > 450) return json({}, { status: 400 });
-    const { a, b, provider, model } = JSON.parse(raw);
+    const { a, b, provider, model } = payload;
     // Accept the previous Cerebras client while rejecting overrides.
     if (
       (provider !== undefined && provider !== "cerebras") ||
@@ -119,7 +120,9 @@ async function resolvePair(req, a, b, pair, apiKeys, sql, limit, mark) {
   if (!state.acquired) {
     if (state.settled) return hit(state);
     if (!available)
-      return { error: "Cloud play is cooling down. Built-in recipes still work." };
+      return {
+        error: "Cloud play is cooling down. Built-in recipes still work.",
+      };
     // Another instance owns this pair. Same-process waits share one promise.
     const until = Date.now() + 5500;
     while (Date.now() < until) {
