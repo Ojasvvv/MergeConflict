@@ -2019,13 +2019,7 @@ export default function Home() {
               </button>
             </h2>
             {modal === "Share achievement" && sharing && (
-              <ShareAward
-                site={site || null}
-                key={sharing}
-                name={sharing}
-                emoji={emojiFor(sharing)}
-                earnedAt={awards[sharing]}
-              />
+              <ShareAward site={site || null} key={sharing} name={sharing} />
             )}
             {modal === "World firsts" && (
               <TrophyList

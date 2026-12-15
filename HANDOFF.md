@@ -113,7 +113,7 @@ Check `GET /api/first` for public configuration. At handoff it returned `{"site"
 | `app/extra-cards.mjs` | Preserves 122 names and emoji used in existing saves. This file contains no recipe pairs. |
 | `app/api/craft/` | `route.js` handles shared recipes, `cache.mjs` handles leases and caching, `quality.mjs` builds prompts and validates cards, `providers.mjs` pins Cerebras, `cerebras.mjs` handles transport and cooldowns |
 | `app/upgrade-save.mjs` | Migrates old saves, strips obsolete metadata and repairs the early RegTest result |
-| `app/milestones.mjs`, `app/api/first/`, `app/achievement.jsx` | Award eligibility, claim replay, public configuration, sharing and portrait artwork |
+| `app/milestones.mjs`, `app/api/first/`, `app/achievement.jsx`, `app/award-art.mjs` | Award eligibility, claim replay, public configuration, sharing and social artwork |
 | `schema.sql`, `setup-db.mjs`, `catalog.mjs` | Database tables and milestone seed |
 | `offline.mjs`, `README.md`, `DEPLOYMENT.md` | Standalone build, player guide, stack, architecture and hosting |
 
@@ -214,7 +214,7 @@ In `app/engine.mjs` the numeric lookup key is `min(i,j) × catalogSize + max(i,j
 - The board memoizes cards, draws pixel art with one path per color and batches redundant viewport saves. Repeated inventory taps place separate copies. Dragging moves a card independently.
 - IndexedDB through `idb-keyval` stores the save under `mc1` and anonymous award retry tokens under `mc-first:<name>`. A session marker `mc-exit` protects free play when a player exits a challenge and reloads immediately.
 - World firsts are independent of provider availability. The web app sends an eligible title, anonymous token and recipe ancestry to `POST /api/first`. The server replays the path and records a single winner per eligible item in `mc_world_firsts`. A retry with the same token can recover a win. `GET /api/first?claimed` lists all claimed titles. The trophy panel requests only the built-in standings via `GET /api/first?claimed=milestones` and adds online titles from the player’s checked results and wins. Each database has its own race. The offline file cannot submit claims.
-- A world-first notice takes priority and dismisses after five visible seconds. Reopen a win from Discoveries → World firsts. Sharing supports text, drafts and a portrait PNG. Device support determines whether the image opens a share sheet or downloads. A reachable public HTTPS `SITE_URL` adds the link. The offline build reads the public address during bundling. The web app uses the configured URL and falls back to a valid public HTTPS origin. Setting a URL does not deploy the app.
+- A world-first notice takes priority and dismisses after five visible seconds. Reopen a win from Discoveries → World firsts. Sharing supports text, drafts, square posts and portrait PNGs. Device support determines whether the image opens a share sheet or downloads. A reachable public HTTPS `SITE_URL` adds the link. The offline build reads the public address during bundling. The web app uses the configured URL and falls back to a valid public HTTPS origin. Setting a URL does not deploy the app.
 
 ## State and persistence
 
@@ -515,7 +515,7 @@ This is an anonymous casual competition. A valid replay establishes a possible p
 
 `publicSite` in `app/public-site.mjs` trims the configured address, supplies HTTPS if no scheme is supplied and rejects non-HTTPS URLs, credentials, search parameters, fragments, localhost-style domains and common local/private IPv4 ranges. A dotted host is required. A syntactically accepted URL still needs a reachable deployed game. Verify the exact URL on another connection.
 
-`ShareAward` waits for fonts and draws a 1080 × 1920 PNG. When the device supports sharing files and text together, all share destinations open the system picker with both. The player picks the app there. Otherwise, X and email open a text draft and download the PNG for manual attachment. Instagram downloads the PNG. Copy text and Story card also work independently. Cancelling the picker is silent.
+`ShareAward` previews the same 2160 × 2160 PNG used for sharing. Story card renders a separate 2160 × 3840 portrait on demand. Both use the shared alien logo, pixel trophy and Space Grotesk with adaptive title wrapping. When the device supports sharing files and text together, all share destinations open the system picker with both. The player picks the app there. Otherwise, X and email open a text draft and download the PNG for manual attachment. Instagram downloads the PNG. Copy text and Story card also work independently. Cancelling the picker is silent.
 
 If the player says the URL is set but sharing fails, first inspect the `site` field of the local configuration response. Then check that the award belongs to the current save, the browser is on the intended deployment, the server was restarted after the change and a user gesture triggered sharing. Test Copy and Download independently before diagnosing operating-system share support.
 
@@ -561,7 +561,7 @@ The following table preserves a previous direct Cerebras trial before the new sh
 |---|---|---|
 | Offline startup | 114.3 ms median over seven loads | First board tile in laptop Chromium at 390 × 844 |
 | Electricity + Human | 1.75 ms median and 8.2 ms p95 over 84 merges | Scripted second click to board mutation |
-| Standalone HTML | 1,702,821 bytes | Includes the favicon, styles, fonts and game index |
+| Standalone HTML | 1,705,448 bytes | Includes the favicon, styles, fonts and game index |
 | Logic + Runtime Error in a fresh connected browser | Segfault in 1,976 ms, reverse POST 5.4 ms | One real web request, verified in inventory and database snapshot |
 | Blame + Human | Human Error in 1,809 ms, reverse POST 8 ms | One real request from a local Node client |
 | Chatbot + Lie | Hallucination in 861 ms, reverse POST 5 ms | One real request from a local Node client |

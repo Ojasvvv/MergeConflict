@@ -1,16 +1,7 @@
+import { alien } from "./logo.mjs";
+
 const icons = {
-  alien: `..k.......k..
-...k.....k...
-..kkkkkkkkk..
-.kpppppppppk.
-kkpwwpppwwpkk
-kppkkpppkkppk
-kpppppppppppk
-kpkpkkkkkpkpk
-kpkpppppppkpk
-k.kkkkkkkkk.k
-...kk...kk...
-..kk.....kk..`,
+  alien,
   Electricity: `.......kk...
 ......kyk...
 .....kyyk...

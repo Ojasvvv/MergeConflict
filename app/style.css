@@ -1278,8 +1278,7 @@ a:focus-visible {
   border-radius: 16px;
   animation: pop 0.32s;
 }
-.firstNotice strong,
-.awardTicket h3 {
+.firstNotice strong {
   font:
     700 22px "Space Grotesk Variable",
     sans-serif;
@@ -1305,49 +1304,19 @@ a:focus-visible {
   color: white;
 }
 .awardTicket {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  background:
-    radial-gradient(#c9bfc6 1px, transparent 1px) 0 0 / 19px 19px,
-    #fff1bd;
-  border: 2px solid #211d31;
-  border-radius: 16px;
-  padding: 20px 10px;
-  color: #241e35;
+  width: min(100%, 32dvh, 340px);
+  aspect-ratio: 1;
+  margin: 12px auto 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #191432;
 }
-@media (max-height: 900px) {
-  .awardTicket {
-    padding-block: 12px;
-    gap: 6px;
-  }
-  .awardTicket > svg {
-    width: 48px;
-    height: 48px;
-  }
-  .awardPanel .shareGrid {
-    margin-bottom: 10px;
-  }
+.awardTicket img {
+  display: block;
+  width: 100%;
 }
-.awardTicket b {
-  font:
-    700 28px "Space Grotesk Variable",
-    sans-serif;
-  letter-spacing: -1px;
-}
-.awardTicket h3 {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  text-align: center;
-  margin: 0 0 5px;
-  background: #dbccff;
-  border: 2px solid;
-  border-radius: 12px;
-  box-shadow: 0 3px;
-  padding: 10px 17px;
-}
-.awardTicket small {
-  color: #5b4966;
+.awardPanel .shareGrid {
+  margin-bottom: 10px;
 }
 .sharePreview {
   white-space: pre-wrap;
@@ -2631,9 +2600,7 @@ main.night {
 }
 .night .goalIcon,
 .night .mission b,
-.night .resume b,
-.night .awardTicket,
-.night .awardTicket small {
+.night .resume b {
   color: #231f34;
 }
 .night .saveTools button,

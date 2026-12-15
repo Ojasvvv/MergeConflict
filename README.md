@@ -95,14 +95,14 @@ Provider errors remain retryable. The [transport](app/api/craft/cerebras.mjs) ro
 <p align="center">
   <img src="docs/images/world-first.png" width="31%" alt="A world-first notice for Crash Report on the mobile board">
   <img src="docs/images/trophies.png" width="31%" alt="The World firsts list shows Crash Report as an online discovery with a share action">
-  <img src="docs/images/share.png" width="31%" alt="The winning player can copy text or save a story card with the generated emoji">
+  <img src="docs/images/share.png" width="31%" alt="A preview of the square Crash Report card with a gold pixel trophy and a caption">
 </p>
 
-*An example game with a simulated Cerebras answer and a local database. [View the exported 1080 × 1920 story card](docs/images/portrait.png).*
+*An example game with a simulated Cerebras answer and a local database. [Square post (2160 × 2160)](docs/images/feed.png) · [Story (2160 × 3840)](docs/images/portrait.png)*
 
 The winner sees a five-second notice and can reopen the award in **Discoveries → World firsts**. Everyone else keeps the discovery and can use it in their next merge. “Already claimed” appears only in the trophy list.
 
-**Share** sends the story PNG and caption to the device share sheet. Choose X, Gmail, Instagram or another app there. On browsers without file sharing, attach the downloaded PNG to the draft manually.
+**Story card** saves a portrait PNG. **Share** sends the square PNG and caption to the device share sheet. Choose X, Gmail, Instagram or another app there. On browsers without file sharing, attach the downloaded PNG to the draft manually.
 
 ### How the server picks a winner
 
